@@ -87,10 +87,10 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
     <Tabs value={params().conversationId ?? null} class="flex h-full min-h-0 flex-col">
       {/* The expand button is pinned to the window right over the sidebar's collapse button and
           cross-fades with it, so the toggle never moves; the strip slides over in the padding. */}
-      <header class="flex h-11 shrink-0 items-center pe-(--titlebar-inset-end) [app-region:drag] group-has-data-collapsed/layout:ps-[calc(max(0px,var(--titlebar-inset-start)-0.5rem)+--spacing(9))] group-data-toggling/layout:transition-[padding] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out">
+      <header class="flex h-11 shrink-0 items-center pe-(--titlebar-inset-end) [app-region:drag] group-has-data-collapsed/layout:ps-[calc(max(0px,var(--titlebar-inset-start)-0.5rem)+(--spacing(9)))] group-data-toggling/layout:transition-[padding] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out">
         <Button
           aria-label={m.expand_sidebar()}
-          class={`${iconButton} hover:bg-muted fixed start-[max(--spacing(2),var(--titlebar-inset-start))] top-2 hidden [app-region:no-drag] group-has-data-collapsed/layout:inline-flex group-data-toggling/layout:inline-flex group-data-[toggling=open]/layout:pointer-events-none group-data-[toggling=open]/layout:opacity-0 starting:opacity-0`}
+          class={`${iconButton} hover:bg-muted fixed inset-s-[max(--spacing(2),var(--titlebar-inset-start))] top-2 hidden [app-region:no-drag] group-has-data-collapsed/layout:inline-flex group-data-toggling/layout:inline-flex group-data-[toggling=open]/layout:pointer-events-none group-data-[toggling=open]/layout:opacity-0 starting:opacity-0`}
           onClick={props.onExpandSidebar}
         >
           <PanelLeftOpenIcon />
@@ -115,7 +115,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                   <For each={strips().hidden}>
                     {(conversation) => (
                       <MenuItem value={conversation.id} class="py-1.5">
-                        <span class="line-clamp-2 break-words">
+                        <span class="line-clamp-2 wrap-break-word">
                           {conversation.title ?? m.untitled_conversation()}
                         </span>
                       </MenuItem>
@@ -160,7 +160,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                       type="button"
                       tabindex="-1"
                       aria-hidden="true"
-                      class="text-fg-muted hover:bg-muted hover:text-fg absolute end-1.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded opacity-0 transition group-hover:opacity-100 group-has-data-selected:opacity-100 active:scale-90"
+                      class="text-fg-muted hover:bg-muted hover:text-fg absolute inset-e-1.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded opacity-0 transition group-hover:opacity-100 group-has-data-selected:opacity-100 active:scale-90"
                       onClick={() => void close(conversation.id)}
                     >
                       <XIcon class="size-3.5" />

@@ -15,7 +15,7 @@ function RouteComponent() {
   return (
     <div class="text-fg-muted animate-in fade-in-0 grid h-full place-items-center duration-300 ease-out">
       <Loading>
-        <p class="px-6 text-center text-balance break-words">
+        <p class="px-6 text-center text-balance wrap-break-word">
           {conversations.data.some((conversation) => conversation.id === params().conversationId)
             ? m.no_messages()
             : m.conversation_not_found()}

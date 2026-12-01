@@ -99,7 +99,7 @@ export function Sidebar(props: { class?: string }) {
                             />
                             <Button
                               aria-label={m.new_conversation_in_project({ project: project.name })}
-                              class={`${iconButton} absolute inset-y-0.5 end-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                              class={`${iconButton} absolute inset-y-0.5 inset-e-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                               onClick={() => createConversation(project.id)}
                             >
                               <PlusIcon />

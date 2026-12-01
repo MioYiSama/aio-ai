@@ -79,7 +79,7 @@ function RootComponent() {
         </ResizablePanel>
         <ResizableHandle
           aria-label={m.resize_sidebar()}
-          class="focus-visible:after:bg-accent data-dragging:after:bg-accent data-hovering:after:bg-line-strong w-0 bg-transparent shadow-none after:absolute after:-start-1 after:top-11 after:bottom-2 after:w-px after:transition-colors"
+          class="focus-visible:after:bg-accent data-dragging:after:bg-accent data-hovering:after:bg-line-strong w-0 bg-transparent shadow-none after:absolute after:-inset-s-1 after:top-11 after:bottom-2 after:w-px after:transition-colors"
         />
         <ResizablePanel
           id="workspace"
