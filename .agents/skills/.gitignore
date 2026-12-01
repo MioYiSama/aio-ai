@@ -1,4 +1,5 @@
 # pnpm
+/ai-core
 /reactivity-diagnostics
 /router-plugin
 /solid-2.0
