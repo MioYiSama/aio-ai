@@ -22,7 +22,12 @@ export function useCreateConversation() {
   const navigate = useNavigate();
   const mutation = useMutation(() =>
     rpc().conversations.create.mutationOptions({
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc().conversations.key() }),
+      // The list is newest first, as the backend returns it.
+      onSuccess: (conversation) =>
+        queryClient.setQueryData(
+          rpc().conversations.list.queryKey(),
+          (list) => list && [conversation, ...list],
+        ),
     }),
   );
   // Navigating from inside onSuccess, or handing this promise to a ui-sdk Button, never lets
@@ -41,7 +46,11 @@ export function useCreateProject() {
   const queryClient = useQueryClient();
   return useMutation(() =>
     rpc().projects.create.mutationOptions({
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc().projects.key() }),
+      onSuccess: (project) =>
+        queryClient.setQueryData(
+          rpc().projects.list.queryKey(),
+          (list) => list && [...list, project],
+        ),
     }),
   );
 }

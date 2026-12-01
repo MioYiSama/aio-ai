@@ -22,7 +22,10 @@ export const Route = createRootRouteWithContext<{ rpc: RPC }>()({
   component: RootComponent,
 });
 
-const queryClient = new QueryClient();
+// The backend's data changes only through this client's mutations, which write their results into
+// the cache, so cached data never goes stale. Refetching instead re-asks every reading query, and
+// each re-ask supersedes that query's previous read: Solid reports them as abandoned flights.
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
 
 function RootComponent() {
   const layout = createResizableController();
@@ -71,7 +74,7 @@ function RootComponent() {
                 class={`${iconButton} hover:bg-muted [app-region:no-drag]`}
                 onClick={() => layout.collapse("sidebar")}
               >
-                <PanelLeftCloseIcon />
+                <PanelLeftCloseIcon class="size-4 shrink-0" />
               </Button>
             </div>
             <Sidebar class="min-h-0 flex-1" />
@@ -79,7 +82,7 @@ function RootComponent() {
         </ResizablePanel>
         <ResizableHandle
           aria-label={m.resize_sidebar()}
-          class="focus-visible:after:bg-accent data-dragging:after:bg-accent data-hovering:after:bg-line-strong w-0 bg-transparent shadow-none after:absolute after:-inset-s-1 after:top-11 after:bottom-2 after:w-px after:transition-colors"
+          class="focus-visible:after:bg-accent w-0 bg-transparent shadow-none group-data-toggling/layout:hidden before:hidden after:absolute after:-inset-s-1 after:top-11 after:bottom-2 after:w-px"
         />
         <ResizablePanel
           id="workspace"

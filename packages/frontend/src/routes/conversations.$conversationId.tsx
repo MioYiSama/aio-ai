@@ -6,6 +6,8 @@ import { useConversations } from "../queries";
 
 export const Route = createFileRoute("/conversations/$conversationId")({
   component: RouteComponent,
+  // Each conversation gets its own instance, so no local state carries over between tabs.
+  remountDeps: ({ params }) => params.conversationId,
 });
 
 function RouteComponent() {

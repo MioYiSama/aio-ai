@@ -1,12 +1,12 @@
 import { Outlet, Link, useNavigate, useParams } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
-import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/solid/tabs";
+import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/solid/tabs";
 import { createEffect, createMemo, createSignal, For, Loading, onSettled, Show } from "solid-js";
 
 import { m } from "../paraglide/messages.js";
 import { useConversations } from "../queries";
-import { closeTab, openTab, openTabIds } from "../tabs";
+import { storedTabIds, storeTabIds, withOpenTab } from "../tabs";
 import { ChevronDownIcon, PanelLeftOpenIcon, XIcon } from "./icons";
 import { iconButton, popupContent } from "./styles";
 import { TitleTooltip } from "./TitleTooltip";
@@ -38,33 +38,24 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
     return () => observer.disconnect();
   });
 
-  createEffect(
-    () => {
-      const id = params().conversationId;
-      const ids = openTabIds();
-      const total = id && !ids.includes(id) ? ids.length + 1 : ids.length;
-      return { id, slots: tabSlots(total, stripWidth()) };
-    },
-    ({ id, slots }) => {
-      if (id) openTab(id, slots);
-    },
-  );
+  // Derived from the route, so the active conversation is open in the same update that shows it;
+  // closing a tab writes the list, and the next derivation starts from that write.
+  const [openTabIds, setOpenTabIds] = createSignal<string[]>((ids = storedTabIds()) => {
+    const id = params().conversationId;
+    if (!id) return ids;
+    const total = ids.includes(id) ? ids.length : ids.length + 1;
+    return withOpenTab(ids, id, tabSlots(total, stripWidth()));
+  });
+  createEffect(openTabIds, storeTabIds);
 
-  // The active conversation joins the strip before the effect above records it.
   const tabs = createMemo(() => {
-    const active = params().conversationId;
-    const ids = active && !openTabIds().includes(active) ? [...openTabIds(), active] : openTabIds();
     const byId = new Map(conversations.data.map((conversation) => [conversation.id, conversation]));
-    return ids.flatMap((id) => byId.get(id) ?? []);
+    return openTabIds().flatMap((id) => byId.get(id) ?? []);
   });
 
   const strips = createMemo(() => {
     const list = tabs();
-    const slots = tabSlots(list.length, stripWidth());
-    const shown = list.slice(0, slots);
-    // Until the effect above moves the active tab into the last slot, it takes that slot here.
-    const active = list.findIndex((tab) => tab.id === params().conversationId);
-    if (active >= slots) shown[slots - 1] = list[active]!;
+    const shown = list.slice(0, tabSlots(list.length, stripWidth()));
     return { shown, hidden: list.filter((tab) => !shown.includes(tab)) };
   });
 
@@ -72,7 +63,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
     return navigate({ to: "/conversations/$conversationId", params: { conversationId: id } });
   }
 
-  // Leaves the active tab before closing it; closed first, the effect above would reopen it.
+  // Leaves the active tab before closing it; closed first, the route would reopen it.
   async function close(id: string) {
     if (id === params().conversationId) {
       const list = tabs();
@@ -80,7 +71,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
       const next = list[index + 1] ?? list[index - 1];
       await (next ? show(next.id) : navigate({ to: "/" }));
     }
-    closeTab(id);
+    setOpenTabIds((ids) => ids.filter((other) => other !== id));
   }
 
   return (
@@ -93,7 +84,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
           class={`${iconButton} hover:bg-muted fixed inset-s-[max(--spacing(2),var(--titlebar-inset-start))] top-2 hidden [app-region:no-drag] group-has-data-collapsed/layout:inline-flex group-data-toggling/layout:inline-flex group-data-[toggling=open]/layout:pointer-events-none group-data-[toggling=open]/layout:opacity-0 starting:opacity-0`}
           onClick={props.onExpandSidebar}
         >
-          <PanelLeftOpenIcon />
+          <PanelLeftOpenIcon class="size-4 shrink-0" />
         </Button>
         <div ref={(element) => (strip = element)} class="flex min-w-0 flex-1 items-center gap-1">
           <Loading>
@@ -103,10 +94,10 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
               <Menu onAction={(id) => void show(id)}>
                 <MenuTrigger
                   aria-label={m.more_open_conversations({ count: strips().hidden.length })}
-                  class="group text-fg-muted hover:bg-surface/50 hover:text-fg data-open:bg-surface data-open:text-fg data-open:ring-line animate-in fade-in-0 h-8 w-14 shrink-0 gap-1 rounded-lg border-0 bg-transparent px-0 text-xs font-medium tabular-nums transition [app-region:no-drag] data-open:shadow-xs data-open:ring-1"
+                  class="group text-fg-muted hover:bg-surface/50 hover:text-fg data-open:bg-surface data-open:text-fg data-open:inset-ring-line animate-in fade-in-0 h-8 w-14 shrink-0 gap-1 rounded-lg border-0 bg-transparent px-0 text-xs font-medium tabular-nums transition [app-region:no-drag] data-open:shadow-xs data-open:inset-ring"
                 >
                   +{strips().hidden.length}
-                  <ChevronDownIcon class="size-3.5 transition-transform group-data-open:rotate-180" />
+                  <ChevronDownIcon class="size-3.5 shrink-0 transition-transform group-data-open:rotate-180" />
                 </MenuTrigger>
                 <MenuContent
                   align="start"
@@ -114,7 +105,11 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                 >
                   <For each={strips().hidden}>
                     {(conversation) => (
-                      <MenuItem value={conversation.id} class="py-1.5">
+                      <MenuItem
+                        value={conversation.id}
+                        label={conversation.title ?? m.untitled_conversation()}
+                        class="py-1.5"
+                      >
                         <span class="line-clamp-2 wrap-break-word">
                           {conversation.title ?? m.untitled_conversation()}
                         </span>
@@ -163,32 +158,23 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                       class="text-fg-muted hover:bg-muted hover:text-fg absolute inset-e-1.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded opacity-0 transition group-hover:opacity-100 group-has-data-selected:opacity-100 active:scale-90"
                       onClick={() => void close(conversation.id)}
                     >
-                      <XIcon class="size-3.5" />
+                      <XIcon class="size-3.5 shrink-0" />
                     </button>
                   </div>
                 )}
               </For>
-              <TabsIndicator class="bg-surface ring-line absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-lg shadow-xs ring-1 transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
+              <TabsIndicator class="bg-surface inset-ring-line absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-lg shadow-xs inset-ring transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
             </TabsList>
           </Loading>
         </div>
       </header>
 
       <main class="border-line bg-surface min-h-0 flex-1 overflow-hidden rounded-xl border shadow-xs">
-        <Loading>
-          <For each={tabs()}>
-            {(conversation) => (
-              <TabsPanel value={conversation.id} class="h-full overflow-y-auto pt-0">
-                <Outlet />
-              </TabsPanel>
-            )}
-          </For>
-          <Show when={!tabs().some((tab) => tab.id === params().conversationId)}>
-            <div class="h-full overflow-y-auto">
-              <Outlet />
-            </div>
-          </Show>
-        </Loading>
+        {/* No TabsPanel: ui-sdk syncs `value` into its state in an effect, so a panel mounted
+            with the tab it belongs to (a new conversation) would show up one flush late. */}
+        <div class="h-full overflow-y-auto">
+          <Outlet />
+        </div>
       </main>
     </Tabs>
   );

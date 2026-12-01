@@ -18,6 +18,14 @@
 - Use the `design-taste-frontend` skill for UI design.
 - Use the `humanizer-zh` skill for UI text.
 - Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
+- Use Lucide (`lucide-static`) & LobeHub icons (`@lobehub/icons-static-svg`). (See `packages/frontend/src/components/icons.tsx`)
+
+## Solid 2
+
+- Treat every dev diagnostic (`[EFFECT_WRITES_OWN_SOURCE]`, `[ABANDONED_FLIGHTS]`, …) as a bug. Look the code up in `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` and fix the cause; never silence it.
+- Effects never write state they read. Derive it: `createMemo`, or a writable derived signal `createSignal((prev) => …)` when user actions also write it.
+- Async data comes from TanStack Query with `staleTime: Infinity`. Mutations write their results into the cache with `setQueryData` instead of invalidating, because each refetch abandons every reader's in-flight read.
+- ui-sdk syncs controlled props (`value`, `open`) into its state in an effect, one flush late. Don't mount a part in the same update that selects it, like a `TabsPanel` for a tab that just opened.
 
 ## Localization
 
