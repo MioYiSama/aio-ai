@@ -2,6 +2,9 @@
   "name": "aio-ai",
   "private": true,
   "scripts": {
+    "dev": "vp dev",
+    "pack": "vpr -C packages/app pack",
+    "start": "vpr -C packages/app start",
     "check": "vp check",
     "fix": "vp check --fix"
   },

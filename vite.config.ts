@@ -1,8 +1,9 @@
 import { defineConfig } from "vite-plus";
 
 const ignorePatterns = [
+  ".agents",
   "packages/frontend/src/routeTree.gen.ts",
-  "packages/frontend/src/paraglide/**",
+  "packages/frontend/src/paraglide",
 ];
 
 export default defineConfig({
