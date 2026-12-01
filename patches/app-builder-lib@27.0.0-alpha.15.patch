@@ -1,0 +1,18 @@
+diff --git a/dist/toolsets/nsis.js b/dist/toolsets/nsis.js
+index 8ad2df10d4137ed67962e4c84cdaa3af741cb8d9..06508cfc24ab10f6b2f3605611d256b2d6b630bd 100644
+--- a/dist/toolsets/nsis.js
++++ b/dist/toolsets/nsis.js
+@@ -121,6 +121,13 @@ export async function getMakeNsisPath(nsis, resourcesDir, options = {}) {
+         }
+         return legacyBundle(bundlePath);
+     }
++    if (process.platform === "win32") {
++        // Bypass cmd.exe so it cannot reinterpret quoted NSIS -X command arguments.
++        // https://github.com/electron-userland/electron-builder/pull/10676
++        const nsisDir = path.resolve(bundlePath, "windows");
++        const compilerDir = nsis === "1.2.1" ? path.join(nsisDir, "Bin") : nsisDir;
++        return { path: path.join(compilerDir, "makensis.exe"), env: { NSISDIR: nsisDir } };
++    }
+     return entrypointBundle(bundlePath);
+ }
+ export async function getNsisPluginsPath(nsis, resourcesDir, options = {}) {

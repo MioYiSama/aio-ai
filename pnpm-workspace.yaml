@@ -38,3 +38,5 @@ permissions:
   solid-js: { skills: true }
 
 shellEmulator: true
+patchedDependencies:
+  app-builder-lib@27.0.0-alpha.15: patches/app-builder-lib@27.0.0-alpha.15.patch
