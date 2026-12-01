@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
 function RouteComponent() {
   const ctx = Route.useRouteContext();
 
-  const q = useQuery(ctx().rpc.ping.queryOptions);
+  const q = useQuery(() => ctx().rpc.ping.queryOptions());
 
-  return <div>Hello "/"! {q.status}</div>;
+  return <div>Hello 1"/"! {q.status}</div>;
 }

@@ -6,22 +6,28 @@ catalogMode: strict
 catalog:
   "@orpc/client": 2.0.0-beta.53
   "@orpc/server": 2.0.0-beta.53
+  "@orpc/tanstack-query": 2.0.0-beta.53
   "@solidjs/vite-plugin": ^3.0.1
   "@solidjs/web": ^2.0.4
+  "@tanstack/router-plugin": ^1.170.0
+  "@tanstack/solid-query": 6.0.0-rc.6
+  "@tanstack/solid-router": 2.0.0-rc.12
   "@types/node": ^26.6.11
   electron-builder: 27.0.0-alpha.15
   electron: ^45.5.0
   solid-js: ^2.0.4
   vite-plus: ^1.8.0
   vite: npm:@voidzero-dev/vite-plus-core
-  "@tanstack/solid-router": 2.0.0-rc.12
-  "@tanstack/router-plugin": ^1.170.0
-  "@tanstack/solid-query": 6.0.0-rc.6
-  "@orpc/tanstack-query": 2.0.0-beta.53
+  "@ui-sdk/core": 0.1.0-beta.23
+  "@ui-sdk/solid": 0.1.0-beta.23
+  tailwindcss: ^4.3.5
+  "@tailwindcss/vite": ^4.3.5
 
 allowBuilds:
   electron-winstaller: true
 
+skills:
+  dirs: [.agents/skills]
 permissions:
   "@solidjs/web":
     skills: false
@@ -29,8 +35,9 @@ permissions:
     skills: true
   "@tanstack/solid-router":
     skills: true
+  "@ui-sdk/core":
+    skills: true
   solid-js:
-    skills: [reactivity-diagnostics, solid-2.0, solid-2.0-cheatsheet]
-skills:
-  dirs:
-    - .agents/skills
+    skills: true
+
+shellEmulator: true

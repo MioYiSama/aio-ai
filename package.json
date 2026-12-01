@@ -2,9 +2,8 @@
   "name": "aio-ai",
   "private": true,
   "scripts": {
-    "lint": "vp lint",
-    "fmt": "vp fmt",
-    "check": "vp check"
+    "check": "vp check",
+    "fix": "vp check --fix"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

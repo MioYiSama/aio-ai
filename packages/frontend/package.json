@@ -6,14 +6,18 @@
     "@orpc/client": "catalog:",
     "@orpc/tanstack-query": "catalog:",
     "@solidjs/web": "catalog:",
+    "@tanstack/solid-query": "catalog:",
     "@tanstack/solid-router": "catalog:",
-    "solid-js": "catalog:"
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
+    "solid-js": "catalog:",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@aio-ai/backend": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
+    "@tailwindcss/vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
-    "@tanstack/solid-query": "catalog:",
     "vite": "catalog:"
   }
 }

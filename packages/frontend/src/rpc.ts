@@ -1,4 +1,4 @@
-import type { RouterClient } from "@aio-ai/backend";
+import type { RouterClient } from "@aio-ai/backend/types";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/message-port";
 import { createTanstackQueryUtils, type RouterUtils } from "@orpc/tanstack-query";

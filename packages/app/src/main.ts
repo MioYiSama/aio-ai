@@ -1,32 +1,39 @@
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { handler } from "@aio-ai/backend";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, net, protocol } from "electron";
 
-function resolve(name: string) {
-  return path.resolve(import.meta.dirname, name);
-}
+protocol.registerSchemesAsPrivileged([
+  { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
 
 void app.whenReady().then(() => {
-  ipcMain.on("start-orpc-server", async (event) => {
+  // Serve the built renderer from app://renderer/ so root-relative asset URLs
+  // and history-based routing work; extensionless paths fall back to the SPA entry.
+  const rendererRoot = path.join(import.meta.dirname, "renderer");
+  protocol.handle("app", (request) => {
+    const file = path.join(rendererRoot, decodeURIComponent(new URL(request.url).pathname));
+    const inside = !path.relative(rendererRoot, file).startsWith("..");
+    const target = inside && path.extname(file) ? file : path.join(rendererRoot, "index.html");
+    return net.fetch(pathToFileURL(target).href);
+  });
+
+  ipcMain.on("start-orpc-server", (event) => {
     const [port] = event.ports;
     handler.upgrade(port);
     port.start();
   });
 
-  const win = new BrowserWindow({
+  const window = new BrowserWindow({
     width: 800,
     height: 600,
-    webPreferences: { preload: resolve("../preload.cjs") },
+    webPreferences: { preload: path.join(import.meta.dirname, "preload.cjs") },
   });
 
-  if (import.meta.env.DEV) {
-    void win.loadURL("http://localhost:5173/");
-  } else {
-    void win.loadFile(resolve("renderer/index.html"));
-  }
-
-  win.webContents.openDevTools({ mode: "detach" });
+  void window.loadURL(
+    (app.isPackaged ? undefined : process.env.VITE_DEV_SERVER_URL) ?? "app://renderer/",
+  );
 });
 
 app.on("window-all-closed", () => {

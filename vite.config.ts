@@ -3,9 +3,10 @@ import { defineConfig } from "vite-plus";
 const ignorePatterns = ["packages/frontend/src/routeTree.gen.ts"];
 
 export default defineConfig({
+  defaultPackage: "packages/app",
   lint: {
-    options: { typeAware: true, typeCheck: true },
     ignorePatterns,
+    options: { typeAware: true, typeCheck: true },
   },
   fmt: {
     ignorePatterns,
