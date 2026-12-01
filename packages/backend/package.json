@@ -1,0 +1,11 @@
+{
+  "name": "@aio-ai/backend",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@orpc/server": "catalog:"
+  }
+}

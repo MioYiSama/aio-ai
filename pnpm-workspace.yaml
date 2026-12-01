@@ -1,0 +1,27 @@
+packages:
+  - packages/*
+
+minimumReleaseAge: 0
+catalogMode: strict
+catalog:
+  "@orpc/client": 2.0.0-beta.53
+  "@orpc/server": 2.0.0-beta.53
+  "@solidjs/vite-plugin": ^3.0.1
+  "@solidjs/web": ^2.0.4
+  electron-builder: 27.0.0-alpha.15
+  electron: ^45.5.0
+  solid-js: ^2.0.4
+  vite-plus: ^1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core
+
+allowBuilds:
+  electron-winstaller: true
+
+permissions:
+  "@solidjs/web":
+    skills: false
+  solid-js:
+    skills: [reactivity-diagnostics, solid-2.0, solid-2.0-cheatsheet]
+skills:
+  dirs:
+    - .agents/skills

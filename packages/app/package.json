@@ -1,0 +1,21 @@
+{
+  "name": "@aio-ai/app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aio-ai/backend": "workspace:*",
+    "@aio-ai/frontend": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "catalog:",
+    "electron-builder": "catalog:",
+    "vite": "catalog:"
+  },
+  "build": {
+    "appId": "net.mioyi.aio-ai",
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ]
+  }
+}
