@@ -33,6 +33,10 @@
       "zh-CN"
     ],
     "icon": "../../assets/icon.png",
+    "linux": {
+      "executableName": "aio-ai",
+      "target": "AppImage"
+    },
     "mac": {
       "icon": "../../assets/icon.icns",
       "sign": {

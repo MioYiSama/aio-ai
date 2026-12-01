@@ -14,8 +14,9 @@ permissions:
 
 jobs:
   build:
+    name: build (${{ matrix.os }})
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - os: macos-latest
