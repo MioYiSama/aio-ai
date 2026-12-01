@@ -2,11 +2,14 @@
   "name": "@aio-ai/app",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@aio-ai/backend": "workspace:*",
-    "@aio-ai/frontend": "workspace:*"
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "electron ."
   },
   "devDependencies": {
+    "@aio-ai/backend": "workspace:*",
+    "@aio-ai/frontend": "workspace:*",
+    "@types/node": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
     "vite": "catalog:"

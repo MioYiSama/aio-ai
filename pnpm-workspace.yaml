@@ -13,6 +13,7 @@ catalog:
   solid-js: ^2.0.4
   vite-plus: ^1.8.0
   vite: npm:@voidzero-dev/vite-plus-core
+  "@types/node": ^26.6.11
 
 allowBuilds:
   electron-winstaller: true

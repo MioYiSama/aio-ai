@@ -1,5 +1,8 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["vite/client"]
+    "lib": ["ESNext", "DOM"],
+    "types": ["vite/client", "node"],
+    "jsx": "preserve"
   }
 }
