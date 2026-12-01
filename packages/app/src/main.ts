@@ -2,7 +2,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { handler } from "@aio-ai/backend";
-import { app, BrowserWindow, ipcMain, net, protocol } from "electron";
+import { app, BrowserWindow, ipcMain, nativeTheme, net, protocol } from "electron";
 
 protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -25,18 +25,45 @@ void app.whenReady().then(() => {
     port.start();
   });
 
+  // The renderer keeps the theme choice; following it here recolors native chrome too.
+  ipcMain.on("set-theme", (_event, theme: unknown) => {
+    if (theme === "system" || theme === "light" || theme === "dark") {
+      nativeTheme.themeSource = theme;
+    }
+  });
+
   // Packaged builds carry the icon electron-builder embeds; unpackaged runs would show Electron's.
   const devIcon = app.isPackaged
     ? undefined
     : path.join(import.meta.dirname, "../../../assets/icon.png");
   if (devIcon) app.dock?.setIcon(devIcon);
 
+  // Matches --color-canvas and --color-fg in the frontend's index.css.
+  const titleBarOverlay = (): Electron.TitleBarOverlayOptions => ({
+    height: 44,
+    ...(nativeTheme.shouldUseDarkColors
+      ? { color: "#0D0E12", symbolColor: "#F5F2EA" }
+      : { color: "#F5F2EA", symbolColor: "#15171C" }),
+  });
+
   const window = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1200,
+    height: 800,
+    minWidth: 720,
+    minHeight: 480,
     icon: devIcon,
+    // On macOS the overlay only exposes the traffic lights' area to CSS; its colors apply elsewhere.
+    titleBarStyle: "hidden",
+    titleBarOverlay: titleBarOverlay(),
+    trafficLightPosition: { x: 16, y: 16 },
     webPreferences: { preload: path.join(import.meta.dirname, "preload.cjs") },
   });
+
+  if (process.platform !== "darwin") {
+    const updateTitleBarOverlay = () => window.setTitleBarOverlay(titleBarOverlay());
+    nativeTheme.on("updated", updateTitleBarOverlay);
+    window.once("closed", () => nativeTheme.off("updated", updateTitleBarOverlay));
+  }
 
   void window.loadURL(
     (app.isPackaged ? undefined : process.env.VITE_DEV_SERVER_URL) ?? "app://renderer/",

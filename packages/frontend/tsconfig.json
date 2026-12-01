@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   }

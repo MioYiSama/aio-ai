@@ -1,6 +1,9 @@
 import { defineConfig } from "vite-plus";
 
-const ignorePatterns = ["packages/frontend/src/routeTree.gen.ts"];
+const ignorePatterns = [
+  "packages/frontend/src/routeTree.gen.ts",
+  "packages/frontend/src/paraglide/**",
+];
 
 export default defineConfig({
   defaultPackage: "packages/app",

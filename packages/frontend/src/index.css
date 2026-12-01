@@ -1,1 +1,113 @@
+@layer ui-sdk;
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "@ui-sdk/core/web.css" layer(components);
+
+@theme {
+  --color-*: initial;
+
+  --color-coral: oklch(0.685 0.206 34);
+  --color-amber: oklch(0.817 0.164 76);
+  --color-teal: oklch(0.736 0.131 177);
+  --color-ink: oklch(0.205 0.01 268);
+  --color-paper: oklch(0.961 0.011 90);
+
+  --color-canvas: light-dark(oklch(0.961 0.011 90), oklch(0.165 0.009 270));
+  --color-surface: light-dark(oklch(0.985 0.005 90), oklch(0.205 0.01 268));
+  --color-muted: light-dark(oklch(0.928 0.013 88), oklch(0.255 0.012 268));
+  --color-line: light-dark(oklch(0.89 0.014 88), oklch(0.29 0.012 268));
+  --color-line-strong: light-dark(oklch(0.64 0.014 85), oklch(0.52 0.012 268));
+
+  --color-fg: light-dark(oklch(0.205 0.01 268), oklch(0.961 0.011 90));
+  --color-fg-muted: light-dark(oklch(0.49 0.012 268), oklch(0.73 0.01 268));
+
+  --color-accent: light-dark(oklch(0.535 0.18 34), oklch(0.685 0.206 34));
+  --color-accent-fg: light-dark(oklch(1 0 0), oklch(0.205 0.01 268));
+  --color-accent-soft: light-dark(oklch(0.945 0.027 42), oklch(0.3 0.07 34));
+  --color-ring: light-dark(oklch(0.63 0.16 36), oklch(0.56 0.17 34));
+
+  --color-danger: light-dark(oklch(0.52 0.19 20), oklch(0.68 0.18 14));
+  --color-danger-soft: light-dark(oklch(0.93 0.035 20), oklch(0.29 0.065 14));
+  --color-warning: light-dark(oklch(0.52 0.11 62), oklch(0.82 0.15 76));
+  --color-warning-soft: light-dark(oklch(0.945 0.05 82), oklch(0.3 0.05 76));
+  --color-success: light-dark(oklch(0.51 0.095 175), oklch(0.74 0.13 177));
+  --color-success-soft: light-dark(oklch(0.94 0.035 175), oklch(0.29 0.045 177));
+
+  --color-overlay: light-dark(oklch(0.205 0.01 268 / 0.35), oklch(0.1 0.01 270 / 0.6));
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Window Controls Overlay: the native window buttons' share of the title bar. */
+  --titlebar-inset-start: env(titlebar-area-x, 0px);
+  --titlebar-inset-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+
+  --ui-radius: 0.5rem;
+
+  --ui-background: var(--color-surface);
+  --ui-foreground: var(--color-fg);
+  --ui-muted: var(--color-muted);
+  --ui-muted-foreground: var(--color-fg-muted);
+  --ui-border: var(--color-line);
+  --ui-input: var(--color-line-strong);
+  --ui-primary: var(--color-accent);
+  --ui-primary-foreground: var(--color-accent-fg);
+  --ui-destructive: var(--color-danger);
+  --ui-ring: var(--color-ring);
+  --ui-ring-border: var(--color-accent);
+  --ui-overlay: var(--color-overlay);
+  --ui-shadow:
+    0 1px 2px light-dark(oklch(0.205 0.01 268 / 0.06), oklch(0 0 0 / 0.4)),
+    0 8px 24px -8px light-dark(oklch(0.205 0.01 268 / 0.16), oklch(0 0 0 / 0.6));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Only while the theme switches, so hover and press states keep their own timing. A view transition
+   would be simpler, but its snapshot takes clicks and an open dialog reads them as outside presses. */
+:root[data-theme-changing],
+:root[data-theme-changing] *,
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after {
+  transition-property:
+    color, background-color, border-color, outline-color, box-shadow, fill, stroke;
+  transition-duration: 300ms;
+  transition-timing-function: ease-out;
+}
+
+/* web.css delays every transition on these by 0.3s so the pending dimming lingers. Tailwind's
+   transition utilities replace the properties but keep that delay, so hover and press lagged. */
+@layer components {
+  :where(button[data-slot], [data-slot][role="menuitem"], [data-slot][role="option"]) {
+    transition-delay: 0s;
+  }
+}
+
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-fg);
+  }
+}

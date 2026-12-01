@@ -1,14 +1,34 @@
-import { useQuery } from "@tanstack/solid-query";
 import { createFileRoute } from "@tanstack/solid-router";
+import { Button } from "@ui-sdk/solid/button";
+
+import logo from "../../../../assets/logo.svg";
+import { PlusIcon } from "../components/icons";
+import { pressable } from "../components/styles";
+import { m } from "../paraglide/messages.js";
+import { useCreateConversation } from "../queries";
 
 export const Route = createFileRoute("/")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const ctx = Route.useRouteContext();
+  const createConversation = useCreateConversation();
 
-  const q = useQuery(() => ctx().rpc.ping.queryOptions());
-
-  return <div>Hello 1"/"! {q.status}</div>;
+  return (
+    <div class="flex h-full flex-col items-center justify-center gap-6">
+      <img
+        src={logo}
+        alt="AIO AI"
+        class="animate-in fade-in-0 zoom-in-90 size-14 duration-500 ease-out"
+      />
+      <Button
+        data-variant="solid"
+        class={`${pressable} animate-in fade-in-0 slide-in-from-bottom-2 animation-duration-500 fill-mode-backwards [--tw-animation-delay:150ms]`}
+        onClick={() => createConversation(null)}
+      >
+        <PlusIcon />
+        {m.new_conversation()}
+      </Button>
+    </div>
+  );
 }

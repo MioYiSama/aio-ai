@@ -1,5 +1,6 @@
 import { os } from "@orpc/server";
 
 export default {
-  ping: os.handler(() => "pong"),
+  conversations: os.lazy(() => import("./conversations")),
+  projects: os.lazy(() => import("./projects")),
 };

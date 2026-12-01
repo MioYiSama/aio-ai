@@ -1,4 +1,4 @@
-import { ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 
 window.addEventListener("message", (event) => {
   if (event.data === "start-orpc-client") {
@@ -6,4 +6,8 @@ window.addEventListener("message", (event) => {
 
     ipcRenderer.postMessage("start-orpc-server", null, [port]);
   }
+});
+
+contextBridge.exposeInMainWorld("electron", {
+  setTheme: (theme: string) => ipcRenderer.send("set-theme", theme),
 });
