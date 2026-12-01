@@ -29,7 +29,7 @@ export function SettingsDialog() {
   return (
     <Dialog>
       <DialogTrigger class={sidebarButton}>
-        <SettingsIcon class="text-fg-muted" />
+        <SettingsIcon class="text-fg-muted size-4 shrink-0" />
         {m.settings()}
       </DialogTrigger>
       <DialogBackdrop class={dialogBackdrop} />

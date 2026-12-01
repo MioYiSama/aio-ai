@@ -1,0 +1,20 @@
+{
+  "name": "@aio-ai/solid-svgr",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "dependencies": {
+    "svgo": "catalog:"
+  },
+  "devDependencies": {
+    "@solidjs/web": "catalog:",
+    "@types/node": "catalog:",
+    "solid-js": "catalog:",
+    "vite": "catalog:"
+  }
+}

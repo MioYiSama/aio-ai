@@ -41,7 +41,7 @@ export function Sidebar(props: { class?: string }) {
   return (
     <aside class={["flex min-w-50 flex-col gap-4 px-2 pb-2", props.class]}>
       <Link to="/marketplace" class={`${sidebarButton} data-[status=active]:border-accent`}>
-        <StoreIcon class="text-fg-muted" />
+        <StoreIcon class="text-fg-muted size-4 shrink-0" />
         <span class="truncate">{m.marketplace()}</span>
       </Link>
 
@@ -57,7 +57,7 @@ export function Sidebar(props: { class?: string }) {
                   class={iconButton}
                   onClick={() => createConversation(null)}
                 >
-                  <PlusIcon />
+                  <PlusIcon class="size-4 shrink-0" />
                 </Button>
               }
             >
@@ -90,8 +90,8 @@ export function Sidebar(props: { class?: string }) {
                               title={project.name}
                               icon={
                                 <>
-                                  <FolderIcon class="text-fg-muted group-data-open/project:hidden" />
-                                  <FolderOpenIcon class="text-fg-muted hidden group-data-open/project:block" />
+                                  <FolderIcon class="text-fg-muted size-4 shrink-0 group-data-open/project:hidden" />
+                                  <FolderOpenIcon class="text-fg-muted hidden size-4 shrink-0 group-data-open/project:block" />
                                 </>
                               }
                               render={(tooltipProps) => <CollapsibleTrigger {...tooltipProps} />}
@@ -102,7 +102,7 @@ export function Sidebar(props: { class?: string }) {
                               class={`${iconButton} absolute inset-y-0.5 inset-e-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                               onClick={() => createConversation(project.id)}
                             >
-                              <PlusIcon />
+                              <PlusIcon class="size-4 shrink-0" />
                             </Button>
                           </div>
                           <CollapsiblePanel class={collapsiblePanel}>

@@ -26,7 +26,7 @@ function RouteComponent() {
         class={`${pressable} animate-in fade-in-0 slide-in-from-bottom-2 animation-duration-500 fill-mode-backwards [--tw-animation-delay:150ms]`}
         onClick={() => createConversation(null)}
       >
-        <PlusIcon />
+        <PlusIcon class="size-4 shrink-0" />
         {m.new_conversation()}
       </Button>
     </div>

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 
+import solidSvgr from "@aio-ai/solid-svgr";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
@@ -22,6 +23,7 @@ export default defineConfig({
       autoCodeSplitting: true,
       tmpDir: "./node_modules/.tanstack",
     }),
+    solidSvgr({ svgProps: { "aria-hidden": "true" } }),
     solid(),
     tailwindcss(),
   ],

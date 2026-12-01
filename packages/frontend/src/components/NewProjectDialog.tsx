@@ -33,7 +33,7 @@ export function NewProjectDialog() {
       }}
     >
       <DialogTrigger aria-label={m.new_project()} class={iconButton}>
-        <PlusIcon />
+        <PlusIcon class="size-4 shrink-0" />
       </DialogTrigger>
       <DialogBackdrop class={dialogBackdrop} />
       <DialogContent class={dialogContent}>

@@ -3,19 +3,23 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@lobehub/icons-static-svg": "catalog:",
     "@orpc/client": "catalog:",
     "@orpc/tanstack-query": "catalog:",
     "@solidjs/web": "catalog:",
+    "@tanstack/ai-client": "catalog:",
     "@tanstack/solid-query": "catalog:",
     "@tanstack/solid-router": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
+    "lucide-static": "catalog:",
     "solid-js": "catalog:",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:"
   },
   "devDependencies": {
     "@aio-ai/backend": "workspace:*",
+    "@aio-ai/solid-svgr": "workspace:*",
     "@inlang/paraglide-js": "catalog:",
     "@solidjs/vite-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
