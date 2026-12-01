@@ -25,9 +25,16 @@ void app.whenReady().then(() => {
     port.start();
   });
 
+  // Packaged builds carry the icon electron-builder embeds; unpackaged runs would show Electron's.
+  const devIcon = app.isPackaged
+    ? undefined
+    : path.join(import.meta.dirname, "../../../assets/icon.png");
+  if (devIcon) app.dock?.setIcon(devIcon);
+
   const window = new BrowserWindow({
     width: 800,
     height: 600,
+    icon: devIcon,
     webPreferences: { preload: path.join(import.meta.dirname, "preload.cjs") },
   });
 
