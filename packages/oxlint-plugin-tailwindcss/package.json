@@ -1,0 +1,15 @@
+{
+  "name": "@aio-ai/oxlint-plugin-tailwindcss",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/language-server": "catalog:"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "catalog:",
+    "@types/node": "catalog:"
+  }
+}

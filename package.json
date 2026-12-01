@@ -6,6 +6,7 @@
     "fix": "vp check --fix"
   },
   "devDependencies": {
+    "@aio-ai/oxlint-plugin-tailwindcss": "workspace:*",
     "vite-plus": "catalog:"
   },
   "devEngines": {

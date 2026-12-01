@@ -8,8 +8,10 @@ catalog:
   "@orpc/client": 2.0.0-beta.53
   "@orpc/server": 2.0.0-beta.53
   "@orpc/tanstack-query": 2.0.0-beta.53
+  "@oxlint/plugins": ^1.96.0
   "@solidjs/vite-plugin": ^3.0.1
   "@solidjs/web": ^2.0.4
+  "@tailwindcss/language-server": ^0.16.0
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/router-plugin": ^1.170.0
   "@tanstack/solid-query": 6.0.0-rc.6

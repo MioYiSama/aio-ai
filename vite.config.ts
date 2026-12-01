@@ -10,6 +10,19 @@ export default defineConfig({
   lint: {
     ignorePatterns,
     options: { typeAware: true, typeCheck: true },
+    jsPlugins: ["@aio-ai/oxlint-plugin-tailwindcss"],
+    rules: {
+      "tailwindcss/css-conflict": "error",
+      "tailwindcss/invalid-apply": "error",
+      "tailwindcss/invalid-config-path": "error",
+      "tailwindcss/invalid-screen": "error",
+      "tailwindcss/invalid-source-directive": "error",
+      "tailwindcss/invalid-tailwind-directive": "error",
+      "tailwindcss/invalid-variant": "error",
+      "tailwindcss/recommended-variant-order": "warn",
+      "tailwindcss/suggest-canonical-classes": "warn",
+      "tailwindcss/used-blocklisted-class": "error",
+    },
   },
   fmt: {
     ignorePatterns,
