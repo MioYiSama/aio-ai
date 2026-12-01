@@ -1,6 +1,7 @@
-import { start } from "@aio-ai/backend";
-import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
+
+import { handler } from "@aio-ai/backend";
+import { app, BrowserWindow, ipcMain } from "electron";
 
 function resolve(name: string) {
   return path.resolve(import.meta.dirname, name);
@@ -9,7 +10,7 @@ function resolve(name: string) {
 void app.whenReady().then(() => {
   ipcMain.on("start-orpc-server", async (event) => {
     const [port] = event.ports;
-    start(port);
+    handler.upgrade(port);
     port.start();
   });
 

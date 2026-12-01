@@ -1,5 +1,6 @@
 import { builtinModules } from "node:module";
 import { resolve } from "node:path";
+
 import { build, defineConfig } from "vite";
 
 const external = ["electron", /^node:/, ...builtinModules];

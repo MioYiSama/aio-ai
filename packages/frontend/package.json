@@ -2,16 +2,18 @@
   "name": "@aio-ai/frontend",
   "private": true,
   "type": "module",
-  "exports": {
-    ".": "./src/index.tsx"
-  },
   "dependencies": {
     "@orpc/client": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
     "@solidjs/web": "catalog:",
+    "@tanstack/solid-router": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@aio-ai/backend": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
+    "@tanstack/router-plugin": "catalog:",
+    "@tanstack/solid-query": "catalog:",
     "vite": "catalog:"
   }
 }

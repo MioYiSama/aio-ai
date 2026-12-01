@@ -1,9 +1,16 @@
-import { createORPCClient } from "@orpc/client";
-import { RPCLink } from "@orpc/client/message-port";
 import { render } from "@solidjs/web";
+import { createRouter, RouterProvider } from "@tanstack/solid-router";
 
-export function start(port: MessagePort) {
-  const link = new RPCLink({ port });
-  const client = createORPCClient(link);
-  render(() => <p>Hello</p>, document.body);
+import { routeTree } from "./routeTree.gen";
+import createRPC from "./rpc";
+
+const rpc = createRPC();
+const router = createRouter({ routeTree, context: { rpc } });
+
+declare module "@tanstack/solid-router" {
+  interface Register {
+    router: typeof router;
+  }
 }
+
+render(() => <RouterProvider router={router} />, document.body);
