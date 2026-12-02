@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@ui-sdk/core/web.css" layer(components);
+@import "katex/dist/katex.min.css" layer(components);
 
 @theme {
   --color-*: initial;
@@ -39,7 +40,8 @@
   color-scheme: light dark;
 
   /* Window Controls Overlay: the native window buttons' share of the title bar. */
-  --titlebar-inset-start: env(titlebar-area-x, 0px);
+  --titlebar-controls-start: max(0.5rem, env(titlebar-area-x, 0px));
+  --titlebar-sidebar-toggle-start: calc(var(--titlebar-controls-start) + 2rem);
   --titlebar-inset-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
 
   --ui-radius: 0.5rem;
@@ -255,6 +257,11 @@
       padding: 0.1em 0.35em;
       font-family: var(--font-mono);
       font-size: 0.875em;
+    }
+    & .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-block: 0.125rem;
     }
     & .code-block pre {
       margin: 0;

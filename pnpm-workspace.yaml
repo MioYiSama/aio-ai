@@ -4,6 +4,7 @@ packages:
 minimumReleaseAge: 0
 catalogMode: strict
 catalog:
+  "@iconify-icons/vscode-icons": ^2.0.30
   "@inlang/paraglide-js": ^3.2.2
   "@lobehub/icons-static-svg": ^1.107.0
   "@orpc/client": 2.0.0-beta.53
@@ -32,6 +33,7 @@ catalog:
   drizzle-orm: 1.0.0-rc.6
   electron-builder: 27.0.0-alpha.15
   electron: ^45.5.0
+  katex: ^0.19.1
   lucide-static: ^1.85.0
   solid-js: ^2.0.4
   svgo: ^4.1.0
@@ -50,7 +52,10 @@ permissions:
   "@google/genai": { build: true }
   "@solidjs/web": { skills: false }
   "@tanstack/ai": { skills: true }
+  "@tanstack/highlight": { skills: true }
+  "@tanstack/markdown": { skills: true }
   "@tanstack/router-plugin": { skills: true }
+  "@tanstack/solid-hotkeys": { skills: true }
   "@tanstack/solid-router": { skills: true }
   "@ui-sdk/core": { skills: true }
   drizzle-kit: { skills: true }

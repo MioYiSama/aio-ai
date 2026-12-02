@@ -1,15 +1,16 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { BlockNode, ListNode } from "@tanstack/markdown";
 import { streamingMarkdownExtension } from "@tanstack/markdown/extensions/streaming";
 import { renderBlock, renderInline } from "@tanstack/markdown/html";
 import { parseMarkdown } from "@tanstack/markdown/parser";
 import { createMemo, For, Match, Show, Switch } from "solid-js";
 
+import { mathExtension } from "../markdown-math";
 import { CodeBlock } from "./CodeBlock";
 
 // Raw HTML in replies stays escaped: never set `allowHtml`.
 const options = {
-  extensions: [streamingMarkdownExtension()],
+  extensions: [mathExtension, streamingMarkdownExtension()],
   frontmatter: false,
   headingIds: false,
 };
@@ -61,9 +62,11 @@ function Block(props: { node: BlockNode }) {
 
 // Mirrors TanStack Markdown's list HTML: a tight list puts its paragraphs inline.
 function List(props: { node: ListNode }) {
+  const ListElement = dynamic(() => (props.node.ordered ? "ol" : "ul"));
+  const ParagraphElement = dynamic(() => (props.node.loose ? "p" : "span"));
+
   return (
-    <Dynamic
-      component={props.node.ordered ? "ol" : "ul"}
+    <ListElement
       start={props.node.ordered && props.node.start !== 1 ? props.node.start : undefined}
     >
       <For each={props.node.items} keyed={false}>
@@ -78,15 +81,13 @@ function List(props: { node: ListNode }) {
                   when={!props.node.loose || index === 0 ? paragraphHtml(child()) : undefined}
                   fallback={<Block node={child()} />}
                 >
-                  {(html) => (
-                    <Dynamic component={props.node.loose ? "p" : "span"} innerHTML={html()} />
-                  )}
+                  {(html) => <ParagraphElement innerHTML={html()} />}
                 </Show>
               )}
             </For>
           </li>
         )}
       </For>
-    </Dynamic>
+    </ListElement>
   );
 }

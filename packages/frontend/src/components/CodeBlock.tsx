@@ -1,87 +1,24 @@
-import { Dynamic } from "@solidjs/web";
 import { createHighlighter } from "@tanstack/highlight/core";
 import * as languages from "@tanstack/highlight/languages";
 import { Button } from "@ui-sdk/solid/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
 import { createMemo, createSignal, onCleanup, Show } from "solid-js";
 
+import { describeCodeLanguage } from "../code-languages";
 import { m } from "../paraglide/messages.js";
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  CodeIcon,
-  CopyIcon,
-  FileTextIcon,
-  TerminalIcon,
-} from "./icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon } from "./icons";
 import { collapsiblePanel, iconButton } from "./styles";
 
 // Models answer in any language, so every grammar is registered. An unknown fence language
 // highlights as plain text.
 const highlighter = createHighlighter({ languages: Object.values(languages) });
 
-// Names as written by their communities, keyed by fence language or registered name.
-const languageNames: Record<string, string> = {
-  bash: "Bash",
-  batch: "Batch",
-  c: "C",
-  cpp: "C++",
-  csharp: "C#",
-  css: "CSS",
-  dart: "Dart",
-  diff: "Diff",
-  dockerfile: "Dockerfile",
-  elixir: "Elixir",
-  fsharp: "F#",
-  go: "Go",
-  graphql: "GraphQL",
-  haskell: "Haskell",
-  html: "HTML",
-  java: "Java",
-  js: "JavaScript",
-  json: "JSON",
-  jsx: "JSX",
-  kotlin: "Kotlin",
-  latex: "LaTeX",
-  less: "Less",
-  lua: "Lua",
-  makefile: "Makefile",
-  markdown: "Markdown",
-  objectivec: "Objective-C",
-  php: "PHP",
-  powershell: "PowerShell",
-  python: "Python",
-  ruby: "Ruby",
-  rust: "Rust",
-  scala: "Scala",
-  scss: "SCSS",
-  shell: "Shell",
-  sql: "SQL",
-  svelte: "Svelte",
-  swift: "Swift",
-  toml: "TOML",
-  ts: "TypeScript",
-  tsx: "TSX",
-  vue: "Vue",
-  xml: "XML",
-  yaml: "YAML",
-  zsh: "Zsh",
-};
-
-const shells: Record<string, true> = { batch: true, powershell: true, shell: true };
-
 export function CodeBlock(props: { code: string; lang: string | undefined }) {
-  const lang = () => highlighter.normalizeLanguage(props.lang);
+  const lang = createMemo(() => highlighter.normalizeLanguage(props.lang));
+  const language = createMemo(() => describeCodeLanguage(props.lang, lang()));
   const block = createMemo(() =>
     highlighter.renderCodeBlockData({ code: props.code, lang: lang(), lineNumbers: true }),
   );
-  const name = () => {
-    const written = props.lang?.toLowerCase();
-    if (!written) return m.plain_text();
-    return languageNames[written] ?? languageNames[lang()] ?? props.lang;
-  };
-  const icon = () =>
-    shells[lang()] ? TerminalIcon : lang() === "plaintext" ? FileTextIcon : CodeIcon;
 
   const [copied, setCopied] = createSignal(false);
   let resetCopied: number | undefined;
@@ -100,8 +37,10 @@ export function CodeBlock(props: { code: string; lang: string | undefined }) {
       class="code-block group/code border-line bg-surface text-fg overflow-hidden rounded-xl border"
     >
       <div class="border-line flex h-10 items-center gap-2 border-b ps-3.5 pe-1.5 transition-[border-color] group-data-closed/code:border-transparent">
-        <Dynamic component={icon()} class="text-fg-muted size-4 shrink-0" />
-        <span class="min-w-0 flex-1 truncate text-[0.8125rem]">{name()}</span>
+        <img src={language().icon} alt="" class="size-4 shrink-0" />
+        <span class="min-w-0 flex-1 truncate text-[0.8125rem]">
+          {language().label ?? m.plain_text()}
+        </span>
         <Button
           aria-label={copied() ? m.copied() : m.copy_code()}
           class={iconButton}
