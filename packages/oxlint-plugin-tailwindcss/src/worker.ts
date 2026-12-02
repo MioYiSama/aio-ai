@@ -5,10 +5,19 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { workerData, type MessagePort } from "node:worker_threads";
 
-import type { Fix, Location } from "@oxlint/plugins";
+import {
+  LspFrameParser,
+  toProblems,
+  type CodeAction,
+  type Diagnostic,
+  type Problem,
+} from "./protocol.ts";
+
+export type { Problem } from "./protocol.ts";
 
 export interface WorkerData {
   port: MessagePort;
+  /** Slot 0: completion state (0=pending, 1=done, 2=exited). Slot 1: language server PID. */
   signal: Int32Array;
   root: string;
   /** Diagnostic codes to enable. */
@@ -23,35 +32,7 @@ export interface Request {
   text: string;
 }
 
-export type Response = { problems: Problem[] } | { error: string };
-
-export interface Problem {
-  code: string;
-  message: string;
-  loc: Location;
-  actions: { title: string; fixes: Fix[] }[];
-}
-
-interface Position {
-  line: number;
-  character: number;
-}
-
-interface Range {
-  start: Position;
-  end: Position;
-}
-
-interface Diagnostic {
-  code: string;
-  message: string;
-  range: Range;
-}
-
-interface CodeAction {
-  title: string;
-  edit: { changes: Record<string, { range: Range; newText: string }[]> };
-}
+export type Response = { problems: Problem[] } | { error: string; fatal?: boolean };
 
 interface Message {
   id?: number;
@@ -60,6 +41,8 @@ interface Message {
   result?: unknown;
   error?: { message: string };
 }
+
+const MAX_STDERR_CHARS = 4096;
 
 const { port, signal, root, codes, settings } = workerData as WorkerData;
 
@@ -71,8 +54,18 @@ const server = spawn(
     ),
     "--stdio",
   ],
-  { stdio: ["pipe", "pipe", "ignore"] },
+  { stdio: ["pipe", "pipe", "pipe"] },
 );
+
+if (server.pid !== undefined) {
+  Atomics.store(signal, 1, server.pid);
+}
+
+let stderrTail = "";
+server.stderr.setEncoding("utf8");
+server.stderr.on("data", (chunk: string) => {
+  stderrTail = (stderrTail + chunk).slice(-MAX_STDERR_CHARS);
+});
 
 let nextId = 0;
 // Messages come from the language server, so their shapes follow the LSP specification.
@@ -84,16 +77,40 @@ const waiters = new Set<{
   method: string;
   test: (params: unknown) => boolean;
   resolve: (params: unknown) => void;
+  reject: (error: Error) => void;
 }>();
 let exited: Error | undefined;
 
-server.on("exit", (code, sig) => {
-  exited = new Error(`Tailwind CSS language server exited (${sig ?? `code ${code}`})`);
+function failAll(reason: string) {
+  if (exited) return;
+  const detail = stderrTail.trim();
+  exited = new Error(detail ? `${reason}\n${detail}` : reason);
+  Atomics.store(signal, 1, 0);
   for (const { reject } of pending.values()) reject(exited);
   pending.clear();
+  for (const { reject } of waiters) reject(exited);
+  waiters.clear();
+}
+
+server.on("error", (error) => {
+  failAll(`Tailwind CSS language server failed to start: ${error.message}`);
 });
 
+server.on("exit", (code, sig) => {
+  failAll(`Tailwind CSS language server exited (${sig ?? `code ${code}`})`);
+});
+
+function killServer() {
+  if (!server.killed && server.exitCode === null) {
+    server.kill();
+  }
+}
+
+port.on("close", killServer);
+process.on("exit", killServer);
+
 function write(message: Message) {
+  if (exited || server.stdin.destroyed) return;
   const body = JSON.stringify({ jsonrpc: "2.0", ...message });
   server.stdin.write(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
 }
@@ -108,19 +125,23 @@ function request<T>(method: string, params: unknown): Promise<T> {
 }
 
 function notification<T>(method: string, test: (params: T) => boolean = () => true): Promise<T> {
-  const { promise, resolve } = Promise.withResolvers<T>();
+  if (exited) return Promise.reject(exited);
+  const { promise, resolve, reject } = Promise.withResolvers<T>();
   waiters.add({
     method,
     test: test as (params: unknown) => boolean,
     resolve: resolve as (params: unknown) => void,
+    reject,
   });
   return promise;
 }
 
 function handle(message: Message) {
   if (message.method === undefined) {
-    const callbacks = pending.get(message.id!)!;
-    pending.delete(message.id!);
+    if (message.id === undefined) return;
+    const callbacks = pending.get(message.id);
+    if (!callbacks) return;
+    pending.delete(message.id);
     if (message.error) callbacks.reject(new Error(message.error.message));
     else callbacks.resolve(message.result);
   } else if (message.id !== undefined) {
@@ -128,9 +149,9 @@ function handle(message: Message) {
       id: message.id,
       result:
         message.method === "workspace/configuration"
-          ? (message.params as { items: { section?: string }[] }).items.map(({ section }) =>
-              section === "tailwindCSS" ? configuration : null,
-            )
+          ? ((message.params as { items?: { section?: string }[] } | undefined)?.items?.map(
+              ({ section }) => (section === "tailwindCSS" ? configuration : null),
+            ) ?? [])
           : null,
     });
   } else {
@@ -143,20 +164,15 @@ function handle(message: Message) {
   }
 }
 
-let buffer: Buffer = Buffer.alloc(0);
+const parser = new LspFrameParser();
 server.stdout.on("data", (chunk: Buffer) => {
-  buffer = buffer.length === 0 ? chunk : Buffer.concat([buffer, chunk]);
-  for (;;) {
-    const headerEnd = buffer.indexOf("\r\n\r\n");
-    if (headerEnd === -1) return;
-    const length = Number(
-      /Content-Length: (\d+)/i.exec(buffer.toString("ascii", 0, headerEnd))![1],
-    );
-    const bodyStart = headerEnd + 4;
-    if (buffer.length < bodyStart + length) return;
-    const body = buffer.toString("utf8", bodyStart, bodyStart + length);
-    buffer = buffer.subarray(bodyStart + length);
-    handle(JSON.parse(body));
+  try {
+    for (const message of parser.push(chunk)) {
+      handle(message as Message);
+    }
+  } catch (error) {
+    failAll(`Tailwind CSS language server protocol error: ${String(error)}`);
+    killServer();
   }
 });
 
@@ -180,6 +196,8 @@ const initialized = request("initialize", {
   write({ method: "initialized", params: {} });
   return ready;
 });
+// Prevent an unhandled rejection if the server crashes before the first lint request arrives.
+void initialized.catch(() => {});
 
 async function lint({ uri, languageId, text }: Request): Promise<Problem[]> {
   await initialized;
@@ -204,33 +222,14 @@ async function lint({ uri, languageId, text }: Request): Promise<Problem[]> {
     if (diagnostics.length === 0) return [];
     const actions = await Promise.all(
       diagnostics.map((diagnostic) =>
-        request<CodeAction[]>("textDocument/codeAction", {
+        request<CodeAction[] | null>("textDocument/codeAction", {
           textDocument: { uri },
           range: diagnostic.range,
           context: { diagnostics: [diagnostic] },
         }),
       ),
     );
-
-    const lineStarts = [0];
-    for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1))
-      lineStarts.push(i + 1);
-
-    return diagnostics.map(({ code, message, range: { start, end } }, i) => ({
-      code,
-      message,
-      loc: {
-        start: { line: start.line + 1, column: start.character },
-        end: { line: end.line + 1, column: end.character },
-      },
-      actions: actions[i]!.map(({ title, edit }) => ({
-        title,
-        fixes: edit.changes[uri]!.map(({ range: { start, end }, newText }) => ({
-          range: [lineStarts[start.line]! + start.character, lineStarts[end.line]! + end.character],
-          text: newText,
-        })),
-      })),
-    }));
+    return toProblems(uri, text, diagnostics, actions);
   } finally {
     write({ method: "textDocument/didClose", params: { textDocument: { uri } } });
   }
@@ -241,7 +240,10 @@ port.on("message", async (req: Request) => {
   try {
     response = { problems: await lint(req) };
   } catch (error) {
-    response = { error: String(error) };
+    response = {
+      error: error instanceof Error ? error.message : String(error),
+      fatal: exited !== undefined,
+    };
   }
   port.postMessage(response);
   Atomics.store(signal, 0, 1);

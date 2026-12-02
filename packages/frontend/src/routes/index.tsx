@@ -4,8 +4,8 @@ import { Button } from "@ui-sdk/solid/button";
 import logo from "../../../../assets/logo.svg";
 import { PlusIcon } from "../components/icons";
 import { pressable } from "../components/styles";
+import { useCreateConversation } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useCreateConversation } from "../queries";
 
 export const Route = createFileRoute("/")({
   component: RouteComponent,

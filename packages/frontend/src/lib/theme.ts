@@ -1,29 +1,37 @@
+import { isTheme, type Theme } from "@aio-ai/backend/shared";
 import { createSignal } from "solid-js";
 
-export type Theme = "system" | "light" | "dark";
+export { isTheme, type Theme };
 
 declare global {
   interface Window {
     // Exposed by the Electron preload; absent when the frontend runs in a plain browser.
-    electron?: { setTheme(theme: Theme): void };
+    electron?: {
+      setTheme(theme: Theme): void;
+      openExternal(url: string): void;
+    };
   }
 }
 
 const storageKey = "aio-ai:theme";
 
-function isTheme(value: unknown): value is Theme {
-  return value === "system" || value === "light" || value === "dark";
+function readStoredTheme(): Theme {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    return isTheme(stored) ? stored : "system";
+  } catch {
+    return "system";
+  }
 }
 
-const stored = localStorage.getItem(storageKey);
-const [theme, setThemeSignal] = createSignal<Theme>(isTheme(stored) ? stored : "system");
+const [theme, setThemeSignal] = createSignal<Theme>(readStoredTheme());
 
 function apply(next: Theme) {
   document.documentElement.dataset.theme = next;
   window.electron?.setTheme(next);
 }
 
-export { theme, isTheme };
+export { theme };
 
 export function initTheme() {
   apply(theme());
@@ -32,7 +40,11 @@ export function initTheme() {
 let settle: number | undefined;
 
 export function setTheme(next: Theme) {
-  localStorage.setItem(storageKey, next);
+  try {
+    localStorage.setItem(storageKey, next);
+  } catch {
+    // Ignore storage quota / disabled storage errors.
+  }
   setThemeSignal(next);
   const root = document.documentElement;
   root.dataset.themeChanging = "";

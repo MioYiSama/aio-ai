@@ -13,15 +13,15 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/solid/segmented-control";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/solid/tabs";
-import { Loading } from "solid-js";
 
+import { useSettings, useUpdateSettings } from "../lib/queries";
+import { isTheme, setTheme, theme } from "../lib/theme";
 import { m } from "../paraglide/messages.js";
 import { getLocale, isLocale, setLocale } from "../paraglide/runtime.js";
-import { useSettings, useUpdateSettings } from "../queries";
-import { isTheme, setTheme, theme } from "../theme";
 import { SettingsIcon } from "./icons";
 import { ModelSelect } from "./ModelSelect";
 import { ProvidersPanel } from "./ProvidersPanel";
+import { QueryBoundary } from "./QueryBoundary";
 import { dialogBackdrop, dialogContent, iconButton, pressable, segmentedIndicator } from "./styles";
 import { WebServicePanel } from "./WebServicePanel";
 
@@ -115,15 +115,17 @@ function GeneralSettings() {
       </Field>
       <Field>
         <FieldLabel>{m.small_model()}</FieldLabel>
-        <Loading>
+        <QueryBoundary inline>
           <ModelSelect
             value={settings.data.smallModelId}
             placeholder={m.small_model_none()}
             noneLabel={m.small_model_none()}
             class="max-w-72"
-            onValueChange={(smallModelId) => void updateSettings.mutate({ smallModelId })}
+            onValueChange={(smallModelId) =>
+              void updateSettings.mutate({ smallModelId }).catch(console.error)
+            }
           />
-        </Loading>
+        </QueryBoundary>
       </Field>
     </>
   );

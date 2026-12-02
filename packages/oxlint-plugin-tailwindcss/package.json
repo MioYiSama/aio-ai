@@ -6,10 +6,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@oxlint/plugins": "catalog:",
     "@tailwindcss/language-server": "catalog:"
   },
   "devDependencies": {
-    "@oxlint/plugins": "catalog:",
     "@types/node": "catalog:"
   }
 }

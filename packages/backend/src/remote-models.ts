@@ -1,8 +1,12 @@
 import { ORPCError } from "@orpc/server";
 
-import type { ProviderKind } from "./shared";
+import { readJsonResponse, ResponseTooLargeError } from "./http";
+import { PROVIDER_DEFAULTS, type ProviderKind } from "./shared";
+import { parseHttpUrl } from "./validation";
 
 const TIMEOUT_MS = 30_000;
+const MAX_MODEL_PAGES = 50;
+const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
 type Provider = { kind: ProviderKind; baseUrl: string | null };
 type ModelPage = {
@@ -16,29 +20,15 @@ type ModelPage = {
 export async function listRemoteModels(provider: Provider, apiKey: string, signal?: AbortSignal) {
   const gemini = provider.kind === "gemini" || provider.kind === "gemini-interactions";
   const anthropic = provider.kind === "anthropic";
-  const defaultBase = gemini
-    ? "https://generativelanguage.googleapis.com"
-    : anthropic
-      ? "https://api.anthropic.com"
-      : "https://api.openai.com/v1";
-  let url: URL;
-  try {
-    url = new URL(provider.baseUrl ?? defaultBase);
-    if (
-      !["http:", "https:"].includes(url.protocol) ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    )
-      throw new Error();
-    url.pathname = `${url.pathname.replace(/\/+$/, "")}${gemini ? "/v1beta/models" : anthropic ? "/v1/models" : "/models"}`;
-  } catch {
+  const spec = PROVIDER_DEFAULTS[provider.kind];
+  const url = parseHttpUrl(provider.baseUrl ?? spec.baseUrl, { allowQueryOrHash: false });
+  if (!url) {
     throw new ORPCError("BAD_REQUEST", {
       message:
         "Invalid provider base URL; use an HTTP(S) URL without credentials or query parameters",
     });
   }
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}${spec.modelsPath}`;
 
   const headers: Record<string, string> = { Accept: "application/json" };
   if (gemini) {
@@ -53,9 +43,10 @@ export async function listRemoteModels(provider: Provider, apiKey: string, signa
   const ids = new Set<string>();
   const cursors = new Set<string>();
   try {
-    while (true) {
+    for (let pageCount = 0; pageCount < MAX_MODEL_PAGES; pageCount++) {
       const response = await fetch(url, { headers, signal: requestSignal, redirect: "error" });
       if (!response.ok) {
+        await response.body?.cancel();
         const detail =
           response.status === 401 || response.status === 403
             ? "Check the saved API key and its permissions."
@@ -66,7 +57,7 @@ export async function listRemoteModels(provider: Provider, apiKey: string, signa
           message: `Model listing failed (HTTP ${response.status}). ${detail}`,
         });
       }
-      const page = (await response.json()) as ModelPage;
+      const page = (await readJsonResponse(response, MAX_RESPONSE_BYTES)) as ModelPage;
       const entries = gemini ? page?.models : page?.data;
       if (!Array.isArray(entries))
         throw new ORPCError("BAD_GATEWAY", {
@@ -109,6 +100,11 @@ export async function listRemoteModels(provider: Provider, apiKey: string, signa
     }
   } catch (error) {
     if (error instanceof ORPCError) throw error;
+    if (error instanceof ResponseTooLargeError) {
+      throw new ORPCError("BAD_GATEWAY", {
+        message: "Provider returned an oversized model list response.",
+      });
+    }
     if (signal?.aborted) throw signal.reason;
     if (timeout.aborted)
       throw new ORPCError("GATEWAY_TIMEOUT", {

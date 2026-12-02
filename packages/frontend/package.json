@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@aio-ai/backend": "workspace:*",
     "@iconify-icons/vscode-icons": "catalog:",
     "@lobehub/icons-static-svg": "catalog:",
     "@orpc/client": "catalog:",
@@ -23,7 +24,6 @@
     "tw-animate-css": "catalog:"
   },
   "devDependencies": {
-    "@aio-ai/backend": "workspace:*",
     "@aio-ai/solid-svgr": "workspace:*",
     "@inlang/paraglide-js": "catalog:",
     "@solidjs/vite-plugin": "catalog:",

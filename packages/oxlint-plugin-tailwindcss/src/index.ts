@@ -48,12 +48,37 @@ const languageIds: Record<string, string> = {
 /** Covers starting the language server and loading the Tailwind CSS project. */
 const timeout = 60_000;
 
-let server: { worker: Worker; port: MessagePort; signal: Int32Array } | undefined;
-let last: { filename: string; text: string; problems: Problem[] } | undefined;
+interface ServerHandle {
+  worker: Worker;
+  port: MessagePort;
+  signal: Int32Array;
+}
 
-function start(context: Context) {
+type CacheEntry =
+  | { filename: string; text: string; problems: Problem[] }
+  | { filename: string; text: string; error: Error };
+
+let server: ServerHandle | undefined;
+let last: CacheEntry | undefined;
+let exitHookRegistered = false;
+
+function stopServer(handle: ServerHandle) {
+  const pid = Atomics.load(handle.signal, 1);
+  if (pid > 0) {
+    Atomics.store(handle.signal, 1, 0);
+    try {
+      process.kill(pid);
+    } catch {
+      // Already exited.
+    }
+  }
+  handle.port.close();
+  void handle.worker.terminate();
+}
+
+function start(context: Context): ServerHandle {
   const { port1, port2 } = new MessageChannel();
-  const signal = new Int32Array(new SharedArrayBuffer(4));
+  const signal = new Int32Array(new SharedArrayBuffer(8));
   const worker = new Worker(new URL("./worker.ts", import.meta.url), {
     workerData: {
       port: port2,
@@ -64,8 +89,22 @@ function start(context: Context) {
     } satisfies WorkerData,
     transferList: [port2],
   });
+  worker.once("exit", () => {
+    if (Atomics.compareExchange(signal, 0, 0, 2) === 0) {
+      Atomics.notify(signal, 0);
+    }
+  });
   worker.unref();
   port1.unref();
+  if (!exitHookRegistered) {
+    exitHookRegistered = true;
+    process.once("exit", () => {
+      if (server) {
+        stopServer(server);
+        server = undefined;
+      }
+    });
+  }
   return { worker, port: port1, signal };
 }
 
@@ -73,7 +112,10 @@ function start(context: Context) {
 function lint(context: Context): Problem[] {
   const { filename } = context;
   const { text } = context.sourceCode;
-  if (last?.filename === filename && last.text === text) return last.problems;
+  if (last?.filename === filename && last.text === text) {
+    if ("error" in last) throw last.error;
+    return last.problems;
+  }
 
   server ??= start(context);
   Atomics.store(server.signal, 0, 0);
@@ -82,14 +124,33 @@ function lint(context: Context): Problem[] {
     languageId: languageIds[extname(filename)] ?? "javascript",
     text,
   } satisfies Request);
-  if (Atomics.wait(server.signal, 0, 0, timeout) === "timed-out") {
-    // A late response would be read as the next file's, so start over with a fresh server.
-    void server.worker.terminate();
+  const waitResult = Atomics.wait(server.signal, 0, 0, timeout);
+  if (waitResult === "timed-out") {
+    // A late response would be read as the next file's, so tear down both child and worker.
+    stopServer(server);
     server = undefined;
-    throw new Error("Timed out waiting for the Tailwind CSS language server");
+    const error = new Error("Timed out waiting for the Tailwind CSS language server");
+    last = { filename, text, error };
+    throw error;
   }
-  const response = receiveMessageOnPort(server.port)!.message as Response;
-  if ("error" in response) throw new Error(response.error);
+  const received = receiveMessageOnPort(server.port);
+  if (!received) {
+    stopServer(server);
+    server = undefined;
+    const error = new Error("Tailwind CSS language server worker exited unexpectedly");
+    last = { filename, text, error };
+    throw error;
+  }
+  const response = received.message as Response;
+  if ("error" in response) {
+    if (response.fatal) {
+      stopServer(server);
+      server = undefined;
+    }
+    const error = new Error(response.error);
+    last = { filename, text, error };
+    throw error;
+  }
 
   last = { filename, text, problems: response.problems };
   return response.problems;
@@ -111,7 +172,7 @@ export default definePlugin({
                 context.report({
                   message,
                   loc,
-                  fix: actions.length === 1 ? () => action!.fixes : undefined,
+                  fix: actions.length === 1 && action ? () => action.fixes : undefined,
                 });
               } else {
                 context.report({

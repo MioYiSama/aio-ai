@@ -5,10 +5,10 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from "@ui-sdk/solid/password-input";
-import { createSignal, Errored, Loading, Show } from "solid-js";
+import { createSignal, Errored, Loading, onCleanup, Show } from "solid-js";
 
+import { useUpdateWebService, useWebService } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useUpdateWebService, useWebService } from "../queries";
 import { DeepSeekIcon } from "./icons";
 import { pressable } from "./styles";
 
@@ -17,9 +17,15 @@ export function WebServicePanel() {
   const update = useUpdateWebService();
   const [apiKey, setApiKey] = createSignal("");
 
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
+
   async function save(key: string | null) {
+    if (update.isPending) return;
     const result = await update.mutate({ apiKey: key }).catch(() => null);
-    if (result) setApiKey("");
+    if (!disposed && result) setApiKey("");
   }
 
   return (
@@ -40,6 +46,7 @@ export function WebServicePanel() {
             class="flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
+              if (update.isPending) return;
               if (apiKey().trim()) void save(apiKey().trim());
             }}
           >

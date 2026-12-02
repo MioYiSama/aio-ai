@@ -1,18 +1,36 @@
-import { ORPCError, type } from "@orpc/server";
+import { ORPCError } from "@orpc/server";
 import { chat, type UIMessage } from "@tanstack/ai";
-import { desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import * as v from "valibot";
 
 import { createChatOptions, loadTarget } from "../ai";
 import { base } from "../context";
-import { conversations, models, projects, settings } from "../db/schema";
-import { DEFAULT_REASONING_EFFORT, REASONING_EFFORTS, type ReasoningEffort } from "../shared";
-import { listMessages } from "./messages";
+import { getSettingsRow } from "../db";
+import { conversations, messages, models, projects } from "../db/schema";
+import { DEFAULT_REASONING_EFFORT, extractMessageText } from "../shared";
+import { idSchema, reasoningEffortSchema } from "../validation";
+
+const TITLE_TIMEOUT_MS = 30_000;
+
+const createInput = v.object({
+  projectId: v.nullable(idSchema),
+});
+
+const updateInput = v.object({
+  id: idSchema,
+  modelId: v.optional(v.nullable(idSchema)),
+  reasoningEffort: v.optional(reasoningEffortSchema),
+});
+
+const generateTitleInput = v.object({
+  id: idSchema,
+});
 
 export default {
   list: base.handler(({ context: { db } }) =>
     db.select().from(conversations).orderBy(desc(conversations.createdAt)).all(),
   ),
-  create: base.input(type<{ projectId: string | null }>()).handler(({ input, context: { db } }) => {
+  create: base.input(createInput).handler(({ input, context: { db } }) => {
     if (
       input.projectId !== null &&
       !db.select().from(projects).where(eq(projects.id, input.projectId)).get()
@@ -34,73 +52,99 @@ export default {
       .returning()
       .get();
   }),
-  update: base
-    .input(type<{ id: string; modelId?: string | null; reasoningEffort?: ReasoningEffort }>())
-    .handler(({ input, context: { db } }) => {
-      const current = db.select().from(conversations).where(eq(conversations.id, input.id)).get();
-      if (!current) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
-      if (
-        input.modelId != null &&
-        !db.select().from(models).where(eq(models.id, input.modelId)).get()
-      )
-        throw new ORPCError("NOT_FOUND", { message: "Model not found" });
-      if (input.reasoningEffort !== undefined && !REASONING_EFFORTS.includes(input.reasoningEffort))
-        throw new ORPCError("BAD_REQUEST", { message: "Invalid reasoning effort" });
-      const updated = db
-        .update(conversations)
-        .set({
-          modelId: input.modelId === undefined ? current.modelId : input.modelId,
-          reasoningEffort: input.reasoningEffort ?? current.reasoningEffort,
-        })
-        .where(eq(conversations.id, input.id))
-        .returning()
-        .get();
-      if (!updated) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
-      return updated;
-    }),
+  update: base.input(updateInput).handler(({ input, context: { db } }) => {
+    const current = db.select().from(conversations).where(eq(conversations.id, input.id)).get();
+    if (!current) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
+    if (
+      input.modelId != null &&
+      !db.select().from(models).where(eq(models.id, input.modelId)).get()
+    )
+      throw new ORPCError("NOT_FOUND", { message: "Model not found" });
+    const updated = db
+      .update(conversations)
+      .set({
+        modelId: input.modelId === undefined ? current.modelId : input.modelId,
+        reasoningEffort: input.reasoningEffort ?? current.reasoningEffort,
+      })
+      .where(eq(conversations.id, input.id))
+      .returning()
+      .get();
+    if (!updated) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
+    return updated;
+  }),
   generateTitle: base
-    .input(type<{ id: string }>())
-    .handler(async ({ input, context: { db, secrets } }) => {
+    .input(generateTitleInput)
+    .handler(async ({ input, context: { db, secrets }, signal }) => {
       const conversation = db
         .select()
         .from(conversations)
         .where(eq(conversations.id, input.id))
         .get();
       if (!conversation) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
-      const smallModelId = db.select().from(settings).where(eq(settings.id, 1)).get()?.smallModelId;
+      const smallModelId = getSettingsRow(db)?.smallModelId;
       if (conversation.title !== null || !smallModelId) return conversation;
-      const history = listMessages(db, input.id);
-      const textOf = (message: UIMessage | undefined) =>
-        message?.parts
-          .filter((part) => part.type === "text")
-          .map((part) => part.content)
-          .join("\n") ?? "";
-      const assistant = history.find(
-        (message) => message.role === "assistant" && textOf(message).trim(),
-      );
-      if (!assistant) return conversation;
-      const firstUserText = textOf(history.find((message) => message.role === "user"));
+
+      const firstUser = db
+        .select({ parts: messages.parts })
+        .from(messages)
+        .where(and(eq(messages.conversationId, input.id), eq(messages.role, "user")))
+        .orderBy(asc(messages.createdAt), sql`rowid`)
+        .limit(1)
+        .get();
+      const firstAssistantCandidates = db
+        .select({ parts: messages.parts })
+        .from(messages)
+        .where(and(eq(messages.conversationId, input.id), eq(messages.role, "assistant")))
+        .orderBy(asc(messages.createdAt), sql`rowid`)
+        .limit(10)
+        .all();
+      const assistantText = firstAssistantCandidates
+        .map((row) => extractMessageText(row))
+        .find((text) => text.trim().length > 0);
+      if (!assistantText) return conversation;
+
+      const firstUserText = extractMessageText(firstUser);
       const prompt: UIMessage = {
         id: crypto.randomUUID(),
         role: "user",
         parts: [
           {
             type: "text",
-            content: `User:\n${firstUserText.slice(0, 2000)}\n\nAssistant:\n${textOf(assistant).slice(0, 2000)}`,
+            content: `User:\n${firstUserText.slice(0, 2000)}\n\nAssistant:\n${assistantText.slice(0, 2000)}`,
           },
         ],
       };
-      const options = await createChatOptions(loadTarget(db, smallModelId), secrets, null, [
-        prompt,
-      ]);
-      const { text } = await chat({
-        ...options,
-        systemPrompts: [
-          "Write a short title for this conversation, in the language the user wrote in. At most 8 words, or 16 characters for Chinese or Japanese. No quotes and no trailing punctuation. Reply with the title only.",
-        ],
-        threadId: crypto.randomUUID(),
-        stream: false,
-      });
+
+      const abortController = new AbortController();
+      const timeout = AbortSignal.timeout(TITLE_TIMEOUT_MS);
+      const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+      const onAbort = () => abortController.abort(combined.reason);
+      if (combined.aborted) onAbort();
+      else combined.addEventListener("abort", onAbort, { once: true });
+
+      let text: string;
+      try {
+        const options = await createChatOptions(
+          loadTarget(db, smallModelId),
+          secrets,
+          null,
+          [prompt],
+          db,
+        );
+        const result = await chat({
+          ...options,
+          abortController,
+          systemPrompts: [
+            "Write a short title for this conversation, in the language the user wrote in. At most 8 words, or 16 characters for Chinese or Japanese. No quotes and no trailing punctuation. Reply with the title only.",
+          ],
+          threadId: crypto.randomUUID(),
+          stream: false,
+        });
+        text = result.text;
+      } finally {
+        combined.removeEventListener("abort", onAbort);
+      }
+
       const title = text
         .split("\n")
         .map((line) => line.trim())
@@ -110,13 +154,17 @@ export default {
         .trim()
         .slice(0, 80);
       if (!title) return conversation;
+
       const updated = db
         .update(conversations)
         .set({ title })
-        .where(eq(conversations.id, input.id))
+        .where(and(eq(conversations.id, input.id), isNull(conversations.title)))
         .returning()
         .get();
-      if (!updated) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
-      return updated;
+      if (updated) return updated;
+
+      const latest = db.select().from(conversations).where(eq(conversations.id, input.id)).get();
+      if (!latest) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
+      return latest;
     }),
 };

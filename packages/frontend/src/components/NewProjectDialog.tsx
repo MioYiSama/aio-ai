@@ -9,10 +9,10 @@ import {
 } from "@ui-sdk/solid/dialog";
 import { Field, FieldError, FieldLabel } from "@ui-sdk/solid/field";
 import { Input } from "@ui-sdk/solid/input";
-import { createSignal, Show } from "solid-js";
+import { createSignal, onCleanup, Show } from "solid-js";
 
+import { useCreateProject } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useCreateProject } from "../queries";
 import { PlusIcon } from "./icons";
 import { dialogBackdrop, dialogContent, iconButton, pressable } from "./styles";
 
@@ -20,6 +20,11 @@ export function NewProjectDialog() {
   const [open, setOpen] = createSignal(false);
   const [name, setName] = createSignal("");
   const createProject = useCreateProject();
+
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
 
   return (
     <Dialog
@@ -42,9 +47,10 @@ export function NewProjectDialog() {
           class="flex flex-col gap-6"
           onSubmit={async (event) => {
             event.preventDefault();
+            if (createProject.isPending) return;
             // A failure shows through createProject.isError.
             const project = await createProject.mutate({ name: name() }).catch(() => null);
-            if (project) setOpen(false);
+            if (!disposed && project) setOpen(false);
           }}
         >
           <Field invalid={createProject.isError ? true : undefined}>

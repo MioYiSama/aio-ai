@@ -4,8 +4,8 @@ import { Button } from "@ui-sdk/solid/button";
 import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal, Show } from "solid-js";
 
+import { useUpdateConversation } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useUpdateConversation } from "../queries";
 import { EffortSlider } from "./EffortSlider";
 import { ArrowUpIcon, SquareIcon } from "./icons";
 import { ModelSelect } from "./ModelSelect";
@@ -75,9 +75,7 @@ export function Composer(props: {
           value={props.conversation.reasoningEffort}
           class={toolbarButton}
           onCommit={(reasoningEffort) =>
-            void updateConversation
-              .mutate({ id: props.conversation.id, reasoningEffort })
-              .catch(console.error)
+            updateConversation.mutate({ id: props.conversation.id, reasoningEffort })
           }
         />
         <div class="flex-1" />

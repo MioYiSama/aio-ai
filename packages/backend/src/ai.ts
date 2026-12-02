@@ -10,12 +10,14 @@ import { eq } from "drizzle-orm";
 import type { Secrets } from "./context";
 import type { Database } from "./db";
 import { models, providers } from "./db/schema";
-import type { ReasoningEffort } from "./shared";
+import { decryptSecret } from "./secrets";
+import { extractMessageText, PROVIDER_DEFAULTS, type ReasoningEffort } from "./shared";
 
 export interface ChatTarget {
   provider: typeof providers.$inferSelect;
   model: typeof models.$inferSelect;
 }
+
 export function loadTarget(db: Database, modelId: string): ChatTarget {
   const row = db
     .select({ model: models, provider: providers })
@@ -26,11 +28,13 @@ export function loadTarget(db: Database, modelId: string): ChatTarget {
   if (!row) throw new ORPCError("NOT_FOUND", { message: "Model not found" });
   return row;
 }
+
 export async function createChatOptions(
   target: ChatTarget,
   secrets: Secrets,
   effort: ReasoningEffort | null,
   messages: UIMessage[],
+  db?: Database,
 ): Promise<{
   adapter: AnyTextAdapter;
   messages: UIMessage[];
@@ -38,7 +42,28 @@ export async function createChatOptions(
   modelOptions?: Record<string, unknown>;
 }> {
   const { provider, model } = target;
-  const apiKey = provider.apiKey ? await secrets.decrypt(provider.apiKey) : "";
+  const spec = PROVIDER_DEFAULTS[provider.kind];
+  const apiKey = provider.apiKey
+    ? await decryptSecret(
+        secrets,
+        provider.apiKey,
+        db
+          ? (nextCipher) => {
+              db.update(providers)
+                .set({ apiKey: nextCipher })
+                .where(eq(providers.id, provider.id))
+                .run();
+            }
+          : undefined,
+      )
+    : "";
+
+  if (!apiKey && spec.requiresApiKey) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: `API key is required for "${provider.name}". Add one in Settings.`,
+    });
+  }
+
   const baseURL = provider.baseUrl ?? undefined;
   const catalog: readonly string[] = provider.kind.startsWith("openai")
     ? OPENAI_CHAT_MODELS
@@ -52,17 +77,28 @@ export async function createChatOptions(
   let reasoning: ReasoningLevel | undefined;
   const modelOptions: Record<string, unknown> = {};
   const customEffort = effort && effort !== "none" && !known ? effort : null;
+
   switch (provider.kind) {
-    case "openai-chat":
+    case "openai-chat": {
       // The compatible adapter also reads the thinking that DeepSeek, Qwen, Kimi and others
-      // stream on `delta.reasoning_content`.
+      // stream on `delta.reasoning_content`. Keyless local servers (Ollama, LM Studio, vLLM)
+      // pass a sentinel to satisfy the OpenAI SDK while stripping the Authorization header.
+      const keylessFetch = !apiKey
+        ? (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
+            const headers = new Headers(init?.headers);
+            headers.delete("authorization");
+            return globalThis.fetch(input, { ...init, headers });
+          }
+        : undefined;
       adapter = openaiCompatibleText(model.name, {
-        baseURL: baseURL ?? "https://api.openai.com/v1",
-        apiKey,
+        baseURL: baseURL ?? spec.baseUrl,
+        apiKey: apiKey || "no-key",
+        ...(keylessFetch ? { fetch: keylessFetch } : {}),
       });
       if (customEffort)
         modelOptions.reasoning_effort = customEffort === "max" ? "xhigh" : customEffort;
       break;
+    }
     case "openai-responses":
       adapter = createOpenaiChat(model.name as (typeof OPENAI_CHAT_MODELS)[number], apiKey, {
         baseURL,
@@ -136,15 +172,13 @@ export async function createChatOptions(
       if (aio?.providerId === provider.id && aio.interactionId)
         modelOptions.previous_interaction_id = aio.interactionId;
       else if (messages.length > 1) {
-        const text = (message: UIMessage) =>
-          message.parts
-            .filter((part) => part.type === "text")
-            .map((part) => part.content)
-            .join("\n");
         const newest = messages[messages.length - 1]!;
         const prior = messages
           .slice(0, -1)
-          .map((message) => `${message.role === "user" ? "User" : "Assistant"}: ${text(message)}`)
+          .map(
+            (message) =>
+              `${message.role === "user" ? "User" : "Assistant"}: ${extractMessageText(message)}`,
+          )
           .join("\n\n");
         messages = [
           {
@@ -153,7 +187,7 @@ export async function createChatOptions(
             parts: [
               {
                 type: "text",
-                content: `Conversation so far:\n\n${prior}\n\n---\n\n${text(newest)}`,
+                content: `Conversation so far:\n\n${prior}\n\n---\n\n${extractMessageText(newest)}`,
               },
             ],
           },

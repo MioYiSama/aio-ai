@@ -53,25 +53,56 @@ const electronNames = Object.keys(electronEnvironments);
 
 // `vp dev`: the dev server serves the renderer with HMR, while the Electron entries are
 // rebuilt in watch mode and Electron is relaunched once all of them have built, then
-// after every rebuild.
+// after every clean rebuild.
 async function startElectron(server: ViteDevServer) {
   const electronPath = createRequire(import.meta.url)("electron") as string;
   const env = { ...process.env, VITE_DEV_SERVER_URL: server.resolvedUrls!.local[0] };
 
   let electron: ChildProcess | undefined;
-  const stop = () => {
+  let closing = false;
+  let generation = 0;
+
+  const stop = (): Promise<void> => {
     const child = electron;
     electron = undefined;
-    child?.kill();
-  };
-  const relaunch = () => {
-    stop();
-    const child = spawn(electronPath, ["."], { cwd: appRoot, stdio: "inherit", env });
-    // Quitting the app, as opposed to being killed by a relaunch, ends the dev session.
-    child.once("exit", () => {
-      if (electron === child) void server.close().then(() => process.exit());
+    if (!child || child.exitCode !== null || child.signalCode !== null) {
+      return Promise.resolve();
+    }
+    return new Promise((resolveExit) => {
+      const timer = setTimeout(() => {
+        if (child.exitCode === null && child.signalCode === null) {
+          child.kill("SIGKILL");
+        }
+      }, 3000);
+      child.once("exit", () => {
+        clearTimeout(timer);
+        resolveExit();
+      });
+      child.kill();
     });
-    electron = child;
+  };
+
+  let relaunchChain = Promise.resolve();
+  const scheduleRelaunch = () => {
+    const targetGen = ++generation;
+    relaunchChain = relaunchChain
+      .then(async () => {
+        if (closing || targetGen !== generation) return;
+        await stop();
+        if (closing || targetGen !== generation) return;
+        const child = spawn(electronPath, ["."], { cwd: appRoot, stdio: "inherit", env });
+        // Quitting the app, as opposed to being killed by a relaunch, ends the dev session.
+        child.once("exit", () => {
+          if (!closing && electron === child) {
+            electron = undefined;
+            void server.close().then(() => process.exit());
+          }
+        });
+        electron = child;
+      })
+      .catch((error) => {
+        console.error("[electron-dev] Relaunch failed:", error);
+      });
   };
 
   const builder = await createBuilder({
@@ -82,6 +113,7 @@ async function startElectron(server: ViteDevServer) {
     ),
   });
   const pending = new Set(electronNames);
+  const failed = new Set<string>();
   const watchers = await Promise.all(
     electronNames.map(async (name) => {
       const watcher = (await builder.build(
@@ -89,16 +121,26 @@ async function startElectron(server: ViteDevServer) {
       )) as Rolldown.RolldownWatcher;
       // Subscribe right away so a fast first build is not missed while others start.
       watcher.on("event", (event) => {
-        if (event.code !== "END") return;
-        pending.delete(name);
-        if (pending.size === 0) relaunch();
+        if (event.code === "START") {
+          failed.delete(name);
+          return;
+        }
+        if (event.code === "ERROR") {
+          failed.add(name);
+          return;
+        }
+        if (event.code === "END") {
+          pending.delete(name);
+          if (pending.size === 0 && failed.size === 0) scheduleRelaunch();
+        }
       });
       return watcher;
     }),
   );
 
   server.httpServer!.once("close", () => {
-    stop();
+    closing = true;
+    void stop();
     for (const watcher of watchers) void watcher.close();
   });
 }

@@ -86,5 +86,7 @@
   "plain_text": "Text",
   "copy_code": "Copy code",
   "copied": "Copied",
-  "toggle_code": "Show code"
+  "toggle_code": "Show code",
+  "load_failed": "Couldn't load data.",
+  "retry": "Retry"
 }

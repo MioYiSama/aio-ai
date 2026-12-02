@@ -12,12 +12,13 @@ import {
   SelectValue,
   type SelectContentProps,
 } from "@ui-sdk/solid/select";
-import { createMemo, For, Loading, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
+import { providerKinds } from "../lib/providers";
+import { useProviders } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { providerKinds } from "../providers";
-import { useProviders } from "../queries";
 import { AnthropicIcon, DeepSeekIcon, GeminiIcon, OpenAIIcon, QwenIcon } from "./icons";
+import { QueryBoundary } from "./QueryBoundary";
 import { popupContent } from "./styles";
 
 const noneValue = "none";
@@ -72,7 +73,7 @@ export function ModelSelect(props: {
   });
 
   return (
-    <Loading>
+    <QueryBoundary inline>
       <Select
         placeholder={props.placeholder}
         itemToLabel={itemToLabel()}
@@ -132,6 +133,6 @@ export function ModelSelect(props: {
           <SelectEmpty class="text-fg-muted px-2 py-1.5">{m.no_models()}</SelectEmpty>
         </SelectContent>
       </Select>
-    </Loading>
+    </QueryBoundary>
   );
 }

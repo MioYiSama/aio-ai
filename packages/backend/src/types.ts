@@ -11,4 +11,3 @@ export type ProviderView = Omit<typeof providers.$inferSelect, "apiKey"> & {
   hasApiKey: boolean;
   models: ModelView[];
 };
-export type AppSettings = { smallModelId: string | null };

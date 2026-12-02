@@ -6,7 +6,8 @@
     "pack": "vpr -C packages/app pack",
     "start": "vpr -C packages/app start",
     "check": "vp check",
-    "fix": "vp check --fix"
+    "fix": "vp check --fix",
+    "test": "vp test"
   },
   "devDependencies": {
     "@aio-ai/oxlint-plugin-tailwindcss": "workspace:*",

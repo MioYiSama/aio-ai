@@ -7,7 +7,7 @@ import {
   ResizableHandle,
   ResizablePanel,
 } from "@ui-sdk/solid/resizable";
-import { createSignal } from "solid-js";
+import { createSignal, onCleanup } from "solid-js";
 
 import logo from "../../../../assets/logo.svg";
 import { PanelLeftCloseIcon } from "../components/icons";
@@ -15,8 +15,8 @@ import { SettingsDialog } from "../components/SettingsDialog";
 import { Sidebar } from "../components/Sidebar";
 import { iconButton } from "../components/styles";
 import { Workspace } from "../components/Workspace";
+import type { RPC } from "../lib/rpc";
 import { m } from "../paraglide/messages.js";
-import type { RPC } from "../rpc";
 
 export const Route = createRootRouteWithContext<{ rpc: RPC }>()({
   head: () => ({ links: [{ rel: "icon", type: "image/svg+xml", href: logo }] }),
@@ -35,6 +35,14 @@ function RootComponent() {
   // Panels animate only when the sidebar collapses or opens at once, never while dragging or as the
   // window resizes. Meanwhile the sidebar keeps its open width and the panel clips it, so nothing reflows.
   const [toggle, setToggle] = createSignal<{ width: number; opening: boolean }>();
+  let toggleResetTimer: number | undefined;
+
+  const clearToggle = () => {
+    window.clearTimeout(toggleResetTimer);
+    toggleResetTimer = undefined;
+    setToggle(undefined);
+  };
+  onCleanup(() => window.clearTimeout(toggleResetTimer));
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -52,6 +60,9 @@ function RootComponent() {
             width: opening ? (size / 100) * group!.clientWidth : sidebar!.offsetWidth,
             opening,
           });
+          // Fallback in case the transition is cancelled or skipped under reduced motion.
+          window.clearTimeout(toggleResetTimer);
+          toggleResetTimer = window.setTimeout(clearToggle, 400);
         }}
         data-toggling={toggle() && (toggle()!.opening ? "open" : "close")}
         style={{ "--sidebar-width": `${toggle()?.width ?? 0}px` }}
@@ -65,7 +76,10 @@ function RootComponent() {
           maxSize="416px"
           collapsible
           onTransitionEnd={(event) => {
-            if (event.target === event.currentTarget) setToggle(undefined);
+            if (event.target === event.currentTarget) clearToggle();
+          }}
+          onTransitionCancel={(event) => {
+            if (event.target === event.currentTarget) clearToggle();
           }}
           class="p-0 group-data-toggling/layout:transition-[flex-basis,opacity] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out data-collapsed:opacity-0"
         >
@@ -83,9 +97,12 @@ function RootComponent() {
             <Sidebar class="min-h-0 flex-1" />
           </div>
         </ResizablePanel>
+        {/* Cover the right half of ui-sdk's 10px fine hit zone over the workspace panel so
+            ChatView's left scrollbar-gutter-both doesn't fool ui-sdk's pressedScrollbar check.
+            Reset web.css's `cursor: col-resize` so ui-sdk's JS hitTest is the sole cursor source. */}
         <ResizableHandle
           aria-label={m.resize_sidebar()}
-          class="focus-visible:after:bg-accent w-0 bg-transparent shadow-none group-data-toggling/layout:hidden before:hidden after:absolute after:-inset-s-1 after:top-11 after:bottom-2 after:w-px"
+          class="focus-visible:after:bg-accent w-0 cursor-auto bg-transparent shadow-none group-data-toggling/layout:hidden before:inset-s-0 before:inset-e-auto before:top-11 before:bottom-2 before:w-1.5 after:absolute after:-inset-s-1 after:top-11 after:bottom-2 after:w-px"
         />
         <ResizablePanel
           id="workspace"

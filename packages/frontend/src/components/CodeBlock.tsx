@@ -1,34 +1,46 @@
-import { createHighlighter } from "@tanstack/highlight/core";
-import * as languages from "@tanstack/highlight/languages";
 import { Button } from "@ui-sdk/solid/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
-import { createMemo, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 
-import { describeCodeLanguage } from "../code-languages";
+import {
+  describeCodeLanguage,
+  ensureCodeLanguageAssets,
+  highlighter,
+  resolveLanguageKey,
+} from "../lib/code-languages";
 import { m } from "../paraglide/messages.js";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "./icons";
 import { collapsiblePanel, iconButton } from "./styles";
 
-// Models answer in any language, so every grammar is registered. An unknown fence language
-// highlights as plain text.
-const highlighter = createHighlighter({ languages: Object.values(languages) });
-
 export function CodeBlock(props: { code: string; lang: string | undefined }) {
-  const lang = createMemo(() => highlighter.normalizeLanguage(props.lang));
-  const language = createMemo(() => describeCodeLanguage(props.lang, lang()));
-  const block = createMemo(() =>
-    highlighter.renderCodeBlockData({ code: props.code, lang: lang(), lineNumbers: true }),
+  createEffect(
+    () => props.lang,
+    (lang) => ensureCodeLanguageAssets(lang),
   );
+
+  const language = createMemo(() => describeCodeLanguage(props.lang));
+  const block = createMemo(() => {
+    const hl = highlighter();
+    const resolved = hl.normalizeLanguage(resolveLanguageKey(props.lang) || props.lang);
+    return hl.renderCodeBlockData({ code: props.code, lang: resolved, lineNumbers: true });
+  });
 
   const [copied, setCopied] = createSignal(false);
   let resetCopied: number | undefined;
-  onCleanup(() => window.clearTimeout(resetCopied));
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    window.clearTimeout(resetCopied);
+  });
 
   async function copy() {
     await navigator.clipboard.writeText(block().copyText);
+    if (disposed) return;
     setCopied(true);
     window.clearTimeout(resetCopied);
-    resetCopied = window.setTimeout(() => setCopied(false), 1500);
+    resetCopied = window.setTimeout(() => {
+      if (!disposed) setCopied(false);
+    }, 1500);
   }
 
   return (

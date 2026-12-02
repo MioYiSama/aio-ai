@@ -1,11 +1,12 @@
+import { extractMessageText } from "@aio-ai/backend/shared";
 import type { Conversation } from "@aio-ai/backend/types";
 import { useQueryClient } from "@tanstack/solid-query";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
-import { createEffect, createMemo, For, Match, Show, Switch } from "solid-js";
+import { createEffect, createMemo, For, Match, onCleanup, Show, Switch } from "solid-js";
 
-import { chatClient, useChatSnapshot } from "../chat";
+import { chatClient, useChatSnapshot } from "../lib/chat";
+import { useMessages, useRPC } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useMessages, useRPC } from "../queries";
 import { Composer } from "./Composer";
 import { Markdown } from "./Markdown";
 import { collapsiblePanel } from "./styles";
@@ -24,10 +25,19 @@ export function ChatView(props: { conversation: Conversation }) {
 
   let region: HTMLDivElement | undefined;
   let pinned = true;
+  let scrollFrame: number | undefined;
+  onCleanup(() => {
+    if (scrollFrame !== undefined) cancelAnimationFrame(scrollFrame);
+  });
+
   createEffect(
-    () => snapshot().messages,
+    () => [snapshot().messages, snapshot().error] as const,
     () => {
-      if (pinned) region!.scrollTop = region!.scrollHeight;
+      if (!pinned || !region || scrollFrame !== undefined) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = undefined;
+        if (pinned && region) region.scrollTop = region.scrollHeight;
+      });
     },
   );
 
@@ -56,9 +66,7 @@ export function ChatView(props: { conversation: Conversation }) {
                   <Match when={message().role === "user"}>
                     {/* Markdown folds a single newline into a space; keep the lines as typed. */}
                     <Markdown
-                      text={message()
-                        .parts.flatMap((part) => (part.type === "text" ? [part.content] : []))
-                        .join("")}
+                      text={extractMessageText(message(), "")}
                       class="bg-muted max-w-[85%] min-w-0 self-end rounded-2xl px-4 py-2 [--markdown-code-bg:var(--color-surface)] [&_.code-block]:-mx-2 [&_.code-block]:rounded-lg [&_p]:whitespace-pre-wrap"
                     />
                   </Match>
@@ -85,6 +93,7 @@ export function ChatView(props: { conversation: Conversation }) {
                             const value = part();
                             if (value.type === "tool-call") return value;
                           };
+                          const isLatestMessage = () => index === snapshot().messages.length - 1;
                           return (
                             <Switch>
                               <Match when={webTool()}>
@@ -95,7 +104,9 @@ export function ChatView(props: { conversation: Conversation }) {
                                       : m.web_tool_fetch()}
                                     {call().state === "error"
                                       ? ` · ${m.web_tool_failed()}`
-                                      : call().state !== "complete" && snapshot().isLoading
+                                      : call().state !== "complete" &&
+                                          snapshot().isLoading &&
+                                          isLatestMessage()
                                         ? ` · ${m.web_tool_running()}`
                                         : ""}
                                   </p>
@@ -108,7 +119,7 @@ export function ChatView(props: { conversation: Conversation }) {
                                 <Collapsible>
                                   <CollapsibleTrigger class="text-fg-muted hover:text-fg h-7 min-h-0 w-fit gap-1 rounded-md border-0 bg-transparent px-0 text-xs font-medium shadow-none transition-colors">
                                     {snapshot().isLoading &&
-                                    index === snapshot().messages.length - 1 &&
+                                    isLatestMessage() &&
                                     message().parts.at(-1) === part()
                                       ? m.thinking()
                                       : m.thoughts()}

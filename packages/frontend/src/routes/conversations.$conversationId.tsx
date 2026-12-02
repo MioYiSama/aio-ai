@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo, Loading, Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 
 import { ChatView } from "../components/ChatView";
+import { QueryBoundary } from "../components/QueryBoundary";
+import { useConversations } from "../lib/queries";
 import { m } from "../paraglide/messages.js";
-import { useConversations } from "../queries";
 
 export const Route = createFileRoute("/conversations/$conversationId")({
   component: RouteComponent,
@@ -19,7 +20,7 @@ function RouteComponent() {
   );
 
   return (
-    <Loading>
+    <QueryBoundary>
       <Show
         when={conversation()}
         fallback={
@@ -32,6 +33,6 @@ function RouteComponent() {
       >
         {(conversation) => <ChatView conversation={conversation()} />}
       </Show>
-    </Loading>
+    </QueryBoundary>
   );
 }

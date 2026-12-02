@@ -2,12 +2,13 @@ import { Outlet, Link, useNavigate, useParams } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/solid/tabs";
-import { createEffect, createMemo, createSignal, For, Loading, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 
+import { useConversations } from "../lib/queries";
+import { storedTabIds, storeTabIds, withOpenTab } from "../lib/tabs";
 import { m } from "../paraglide/messages.js";
-import { useConversations } from "../queries";
-import { storedTabIds, storeTabIds, withOpenTab } from "../tabs";
 import { ChevronDownIcon, PanelLeftOpenIcon, XIcon } from "./icons";
+import { QueryBoundary } from "./QueryBoundary";
 import { iconButton, popupContent } from "./styles";
 import { TitleTooltip } from "./TitleTooltip";
 
@@ -48,7 +49,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
     const total = ids.includes(id) ? ids.length : ids.length + 1;
     return withOpenTab(ids, id, tabSlots(total, stripWidth()));
   });
-  createEffect(openTabIds, storeTabIds);
+  createEffect(openTabIds, (ids) => storeTabIds(ids));
 
   const tabs = createMemo(() => {
     const byId = new Map(conversations.data.map((conversation) => [conversation.id, conversation]));
@@ -92,7 +93,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
           ref={(element) => (strip = element)}
           class="flex h-full min-w-0 flex-1 items-center gap-1 ps-5"
         >
-          <Loading>
+          <QueryBoundary inline>
             {/* Reads the memo, not a <Show> accessor: when the last hidden tab leaves, the menu still
                 reads the count while it tears down, and a stale accessor read throws. */}
             <Show when={strips().hidden.length > 0}>
@@ -150,8 +151,14 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                       onKeyDown={(event) => {
                         if (event.key === "Delete") void close(conversation.id);
                       }}
+                      onMouseDown={(event) => {
+                        if (event.button === 1) event.preventDefault();
+                      }}
                       onAuxClick={(event) => {
-                        if (event.button === 1) void close(conversation.id);
+                        if (event.button === 1) {
+                          event.preventDefault();
+                          void close(conversation.id);
+                        }
                       }}
                       class="text-fg-muted hover:bg-surface/50 hover:text-fg data-selected:text-fg mb-0 h-8 w-full min-w-0 justify-start rounded-lg border-0 px-3 pe-8 no-underline transition-colors data-selected:font-medium data-selected:hover:bg-transparent"
                     />
@@ -172,7 +179,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                   leaves 6px, plus the 1px border) and flares into it, see .tab-indicator. */}
               <TabsIndicator class="tab-indicator absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-[calc(var(--active-tab-height)+7px)] w-(--active-tab-width) transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
             </TabsList>
-          </Loading>
+          </QueryBoundary>
           {/* A native drag region can swallow clicks even below a fixed button. */}
           <div aria-hidden="true" class="h-full min-w-4 flex-1 [app-region:drag]" />
         </div>

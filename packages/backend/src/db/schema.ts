@@ -41,14 +41,22 @@ export const projects = sqliteTable("projects", {
   name: text().notNull(),
   createdAt: createdAt(),
 });
-export const conversations = sqliteTable("conversations", {
-  id: id(),
-  title: text(),
-  projectId: text("project_id").references(() => projects.id, { onDelete: "cascade" }),
-  modelId: text("model_id").references(() => models.id, { onDelete: "set null" }),
-  reasoningEffort: text("reasoning_effort").$type<ReasoningEffort>().notNull().default("medium"),
-  createdAt: createdAt(),
-});
+export const conversations = sqliteTable(
+  "conversations",
+  {
+    id: id(),
+    title: text(),
+    projectId: text("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    modelId: text("model_id").references(() => models.id, { onDelete: "set null" }),
+    reasoningEffort: text("reasoning_effort").$type<ReasoningEffort>().notNull().default("medium"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("conversations_created_at_idx").on(t.createdAt),
+    index("conversations_project_id_idx").on(t.projectId),
+    index("conversations_model_id_idx").on(t.modelId),
+  ],
+);
 export const messages = sqliteTable(
   "messages",
   {

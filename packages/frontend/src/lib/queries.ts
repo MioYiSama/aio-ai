@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
 import { useNavigate, useRouteContext } from "@tanstack/solid-router";
 
+import { forgetModelsInCache } from "./cache";
+
+export { forgetModelsInCache };
+
 export function useRPC() {
   const context = useRouteContext({ from: "__root__" });
   return () => context().rpc;
@@ -72,13 +76,20 @@ export function useCreateConversation() {
   );
   // Navigating from inside onSuccess, or handing this promise to a ui-sdk Button, never lets
   // the route change render: the pending mutation or button holds the router's writes.
-  return (projectId: string | null) =>
-    void mutation.mutate({ projectId }).then((conversation) =>
-      navigate({
-        to: "/conversations/$conversationId",
-        params: { conversationId: conversation.id },
-      }),
-    );
+  return (projectId: string | null) => {
+    if (mutation.isPending) return;
+    void mutation
+      .mutate({ projectId })
+      .then((conversation) =>
+        navigate({
+          to: "/conversations/$conversationId",
+          params: { conversationId: conversation.id },
+        }),
+      )
+      .catch((error) => {
+        console.error("Couldn't create conversation", error);
+      });
+  };
 }
 
 export function useCreateProject() {
@@ -152,25 +163,10 @@ export function useCreateModel() {
   );
 }
 
-// Deleting models nulls the references to them in the backend (conversations, the title model),
-// so the caches drop them as well.
 function useForgetModels() {
   const rpc = useRPC();
   const queryClient = useQueryClient();
-  return (removed: ReadonlySet<string>) => {
-    queryClient.setQueryData(rpc().conversations.list.queryKey(), (list) =>
-      list?.map((conversation) =>
-        conversation.modelId !== null && removed.has(conversation.modelId)
-          ? { ...conversation, modelId: null }
-          : conversation,
-      ),
-    );
-    queryClient.setQueryData(rpc().settings.get.queryKey(), (settings) =>
-      settings?.smallModelId != null && removed.has(settings.smallModelId)
-        ? { ...settings, smallModelId: null }
-        : settings,
-    );
-  };
+  return (removed: ReadonlySet<string>) => forgetModelsInCache(queryClient, rpc(), removed);
 }
 
 export function useRemoveProvider() {

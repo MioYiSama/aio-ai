@@ -1,26 +1,31 @@
+import type { Conversation } from "@aio-ai/backend/types";
 import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
-import { createSignal, For, Loading } from "solid-js";
+import { createMemo, createSignal, For } from "solid-js";
 
+import { useConversations, useCreateConversation, useProjects } from "../lib/queries";
+import { readStringArray, writeStorageJson } from "../lib/storage";
 import { m } from "../paraglide/messages.js";
-import { useConversations, useCreateConversation, useProjects } from "../queries";
 import { ChevronDownIcon, FolderIcon, FolderOpenIcon, PlusIcon, StoreIcon } from "./icons";
 import { NewProjectDialog } from "./NewProjectDialog";
+import { QueryBoundary } from "./QueryBoundary";
 import { collapsiblePanel, iconButton, sidebarButton } from "./styles";
 import { TitleTooltip } from "./TitleTooltip";
 
 const closedSectionsKey = "aio-ai:closed-sections";
 
 const [closedSections, setClosedSections] = createSignal<string[]>(
-  JSON.parse(localStorage.getItem(closedSectionsKey) ?? "[]"),
+  typeof localStorage === "undefined" ? [] : readStringArray(localStorage, closedSectionsKey),
 );
 
 function setSectionOpen(id: string, open: boolean) {
   setClosedSections((ids) => {
     const next = open ? ids.filter((other) => other !== id) : [...ids, id];
-    localStorage.setItem(closedSectionsKey, JSON.stringify(next));
+    if (typeof localStorage !== "undefined") {
+      writeStorageJson(localStorage, closedSectionsKey, next);
+    }
     return next;
   });
 }
@@ -29,6 +34,21 @@ export function Sidebar(props: { class?: string }) {
   const conversations = useConversations();
   const projects = useProjects();
   const createConversation = useCreateConversation();
+
+  const groupedConversations = createMemo(() => {
+    const root: Conversation[] = [];
+    const byProject = new Map<string, Conversation[]>();
+    for (const conversation of conversations.data) {
+      if (conversation.projectId === null) {
+        root.push(conversation);
+      } else {
+        const list = byProject.get(conversation.projectId);
+        if (list) list.push(conversation);
+        else byProject.set(conversation.projectId, [conversation]);
+      }
+    }
+    return { root, byProject };
+  });
 
   return (
     <aside class={["flex min-w-50 flex-col gap-4 px-2 pb-2", props.class]}>
@@ -51,11 +71,9 @@ export function Sidebar(props: { class?: string }) {
             </Button>
           }
         >
-          <Loading>
+          <QueryBoundary>
             <ul>
-              <For
-                each={conversations.data.filter((conversation) => conversation.projectId === null)}
-              >
+              <For each={groupedConversations().root}>
                 {(conversation) => (
                   <li>
                     <ConversationLink id={conversation.id} title={conversation.title} />
@@ -63,11 +81,11 @@ export function Sidebar(props: { class?: string }) {
                 )}
               </For>
             </ul>
-          </Loading>
+          </QueryBoundary>
         </SidebarSection>
 
         <SidebarSection id="projects" title={m.projects()} action={<NewProjectDialog />}>
-          <Loading>
+          <QueryBoundary>
             <ul>
               <For each={projects.data}>
                 {(project) => (
@@ -95,11 +113,7 @@ export function Sidebar(props: { class?: string }) {
                       </div>
                       <CollapsiblePanel class={collapsiblePanel}>
                         <ul class="ps-6">
-                          <For
-                            each={conversations.data.filter(
-                              (conversation) => conversation.projectId === project.id,
-                            )}
-                          >
+                          <For each={groupedConversations().byProject.get(project.id) ?? []}>
                             {(conversation) => (
                               <li>
                                 <ConversationLink id={conversation.id} title={conversation.title} />
@@ -113,7 +127,7 @@ export function Sidebar(props: { class?: string }) {
                 )}
               </For>
             </ul>
-          </Loading>
+          </QueryBoundary>
         </SidebarSection>
       </div>
     </aside>
