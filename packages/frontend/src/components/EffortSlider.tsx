@@ -35,10 +35,10 @@ export function EffortSlider(props: {
       <PopoverContent
         side="top"
         align="start"
-        class={`${popupContent} flex w-72 flex-col gap-4 rounded-2xl p-4`}
+        class={`${popupContent} flex w-56 max-w-(--available-width) flex-col gap-2 rounded-xl p-3`}
       >
         <PopoverTitle class="sr-only">{m.reasoning_effort()}</PopoverTitle>
-        <p aria-hidden="true" class="text-center text-base font-medium">
+        <p aria-hidden="true" class="text-center text-sm font-medium">
           {effortLabel(effort())}
         </p>
         <Slider
@@ -53,16 +53,16 @@ export function EffortSlider(props: {
         >
           {/* The rail is the control, padded by the thumb's radius so the thumb stays inside it
               at both ends; the track inside is the span the thumb travels. */}
-          <SliderControl class="bg-muted h-8 cursor-pointer rounded-full px-4">
+          <SliderControl class="bg-muted h-6 cursor-pointer rounded-full px-3">
             <SliderTrack class="relative h-full rounded-none bg-transparent">
-              <SliderIndicator class="bg-accent rounded-s-none rounded-e-full before:absolute before:inset-y-0 before:-inset-s-4 before:w-4 before:rounded-s-full before:bg-inherit" />
+              <SliderIndicator class="bg-accent rounded-s-none rounded-e-full before:absolute before:inset-y-0 before:-inset-s-3 before:w-3 before:rounded-s-full before:bg-inherit" />
               <For each={REASONING_EFFORTS}>
                 {(_, index) => (
                   <span
                     aria-hidden="true"
                     style={{ left: `${(index() / lastStep) * 100}%` }}
                     class={[
-                      "pointer-events-none absolute top-1/2 size-1.5 -translate-1/2 rounded-full",
+                      "pointer-events-none absolute top-1/2 size-1 -translate-1/2 rounded-full",
                       index() <= step() ? "bg-accent-fg/60" : "bg-line-strong",
                     ]}
                   />
@@ -70,7 +70,7 @@ export function EffortSlider(props: {
               </For>
               <SliderThumb
                 aria-label={m.reasoning_effort()}
-                class="bg-paper border-line size-9 border shadow-md transition-transform data-dragging:scale-105"
+                class="bg-paper border-line size-6 border shadow-sm transition-transform data-dragging:scale-105"
               />
             </SliderTrack>
           </SliderControl>
