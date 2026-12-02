@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ConversationsConversationIdRouteImport } from './routes/conversations.$conversationId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const MarketplaceRoute = MarketplaceRouteImport.update({
   path: '/marketplace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConversationsConversationIdRoute =
   ConversationsConversationIdRouteImport.update({
     id: '/conversations/$conversationId',
@@ -33,30 +39,40 @@ const ConversationsConversationIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/marketplace': typeof MarketplaceRoute
+  '/settings': typeof SettingsRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/marketplace': typeof MarketplaceRoute
+  '/settings': typeof SettingsRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/marketplace': typeof MarketplaceRoute
+  '/settings': typeof SettingsRoute
   '/conversations/$conversationId': typeof ConversationsConversationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/marketplace' | '/conversations/$conversationId'
+  fullPaths:
+    '/' | '/marketplace' | '/settings' | '/conversations/$conversationId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/marketplace' | '/conversations/$conversationId'
-  id: '__root__' | '/' | '/marketplace' | '/conversations/$conversationId'
+  to: '/' | '/marketplace' | '/settings' | '/conversations/$conversationId'
+  id:
+    | '__root__'
+    | '/'
+    | '/marketplace'
+    | '/settings'
+    | '/conversations/$conversationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  SettingsRoute: typeof SettingsRoute
   ConversationsConversationIdRoute: typeof ConversationsConversationIdRoute
 }
 
@@ -76,6 +92,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof MarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/conversations/$conversationId': {
       id: '/conversations/$conversationId'
       path: '/conversations/$conversationId'
@@ -89,6 +112,7 @@ declare module '@tanstack/solid-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MarketplaceRoute: MarketplaceRoute,
+  SettingsRoute: SettingsRoute,
   ConversationsConversationIdRoute: ConversationsConversationIdRoute,
 }
 export const routeTree = rootRouteImport

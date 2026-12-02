@@ -1,5 +1,6 @@
+import { createFormatForAria, createHotkey, useAppHotkeys } from "@tanstack/solid-hotkeys";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
-import { HeadContent, createRootRouteWithContext } from "@tanstack/solid-router";
+import { HeadContent, Link, createRootRouteWithContext } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 import {
   createResizableController,
@@ -10,8 +11,7 @@ import {
 import { createSignal, onCleanup } from "solid-js";
 
 import logo from "../../../../assets/logo.svg";
-import { PanelLeftCloseIcon } from "../components/icons";
-import { SettingsDialog } from "../components/SettingsDialog";
+import { PanelLeftCloseIcon, SettingsIcon } from "../components/icons";
 import { Sidebar } from "../components/Sidebar";
 import { iconButton } from "../components/styles";
 import { Workspace } from "../components/Workspace";
@@ -44,10 +44,24 @@ function RootComponent() {
   };
   onCleanup(() => window.clearTimeout(toggleResetTimer));
 
+  const shortcuts = useAppHotkeys();
+  const formatForAria = createFormatForAria();
+  createHotkey(
+    () => shortcuts()["sidebar.toggle"],
+    () => (layout.isCollapsed("sidebar") ? layout.expand("sidebar") : layout.collapse("sidebar")),
+  );
+
   return (
     <QueryClientProvider client={queryClient}>
       <HeadContent />
-      <SettingsDialog />
+      <Link
+        to="/settings"
+        aria-label={m.settings()}
+        aria-keyshortcuts={formatForAria(shortcuts()["settings.open"].hotkey)}
+        class={`${iconButton} hover:bg-muted data-[status=active]:text-fg fixed inset-s-(--titlebar-controls-start) top-2 z-10 grid place-items-center [app-region:no-drag]`}
+      >
+        <SettingsIcon class="size-4 shrink-0" />
+      </Link>
       <Resizable
         ref={(element) => (group = element)}
         controller={layout}
@@ -87,6 +101,7 @@ function RootComponent() {
             <div class="flex h-11 shrink-0 items-center ps-(--titlebar-sidebar-toggle-start) pe-2">
               <Button
                 aria-label={m.collapse_sidebar()}
+                aria-keyshortcuts={formatForAria(shortcuts()["sidebar.toggle"].hotkey)}
                 class={`${iconButton} hover:bg-muted [app-region:no-drag]`}
                 onClick={() => layout.collapse("sidebar")}
               >

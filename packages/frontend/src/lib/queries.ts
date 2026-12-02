@@ -1,3 +1,4 @@
+import type { ModelView } from "@aio-ai/backend/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
 import { useNavigate, useRouteContext } from "@tanstack/solid-router";
 
@@ -48,10 +49,14 @@ export function useUpdateWebService() {
   );
 }
 
-export function useRemoteModels() {
+// Read only while the model picker is open. With no cache time, closing it drops the list,
+// so each opening asks the provider again.
+export function useRemoteModels(providerId: () => string) {
   const rpc = useRPC();
-  return useMutation(() => ({
-    mutationFn: (providerId: string) => rpc().models.listRemote.call({ providerId }),
+  return useQuery(() => ({
+    ...rpc().models.listRemote.queryOptions({ input: { providerId: providerId() } }),
+    gcTime: 0,
+    retry: false,
   }));
 }
 
@@ -95,15 +100,27 @@ export function useCreateConversation() {
 export function useCreateProject() {
   const rpc = useRPC();
   const queryClient = useQueryClient();
-  return useMutation(() =>
+  const mutation = useMutation(() =>
     rpc().projects.create.mutationOptions({
-      onSuccess: (project) =>
-        queryClient.setQueryData(
-          rpc().projects.list.queryKey(),
-          (list) => list && [...list, project],
-        ),
+      // null means the folder picker was canceled; a folder that is already a project
+      // comes back as that project.
+      onSuccess: (project) => {
+        if (project)
+          queryClient.setQueryData(
+            rpc().projects.list.queryKey(),
+            (list) =>
+              list && (list.some((other) => other.id === project.id) ? list : [...list, project]),
+          );
+      },
     }),
   );
+  // Returns void so a ui-sdk Button never holds the cache write.
+  return () => {
+    if (mutation.isPending) return;
+    void mutation.mutate(undefined).catch((error) => {
+      console.error("Couldn't add project folder", error);
+    });
+  };
 }
 
 export function useUpdateConversation() {
@@ -117,6 +134,31 @@ export function useUpdateConversation() {
         ),
     }),
   );
+}
+
+// `leave` runs between the delete and the cache write, so the conversation's tab can close
+// before its route would find the conversation gone. Returns void so a ui-sdk Button never
+// holds those writes.
+export function useRemoveConversation(leave: (id: string) => Promise<unknown>) {
+  const rpc = useRPC();
+  const queryClient = useQueryClient();
+  const mutation = useMutation(() => rpc().conversations.remove.mutationOptions());
+  return (id: string) => {
+    void mutation
+      .mutate({ id })
+      .then(async () => {
+        await leave(id);
+        queryClient.setQueryData(rpc().conversations.list.queryKey(), (list) =>
+          list?.filter((other) => other.id !== id),
+        );
+        queryClient.removeQueries({
+          queryKey: rpc().messages.list.queryKey({ input: { conversationId: id } }),
+        });
+      })
+      .catch((error) => {
+        console.error("Couldn't delete conversation", error);
+      });
+  };
 }
 
 export function useCreateProvider() {
@@ -146,21 +188,35 @@ export function useUpdateProvider() {
   );
 }
 
-export function useCreateModel() {
+function useAddModelToCache() {
   const rpc = useRPC();
   const queryClient = useQueryClient();
-  return useMutation(() =>
-    rpc().models.create.mutationOptions({
-      onSuccess: (model) =>
-        queryClient.setQueryData(rpc().providers.list.queryKey(), (list) =>
-          list?.map((provider) =>
-            provider.id === model.providerId
-              ? { ...provider, models: [...provider.models, model] }
-              : provider,
-          ),
-        ),
-    }),
-  );
+  return (model: ModelView) =>
+    queryClient.setQueryData(rpc().providers.list.queryKey(), (list) =>
+      list?.map((provider) =>
+        provider.id === model.providerId
+          ? { ...provider, models: [...provider.models, model] }
+          : provider,
+      ),
+    );
+}
+
+export function useCreateModel() {
+  const rpc = useRPC();
+  const addToCache = useAddModelToCache();
+  return useMutation(() => rpc().models.create.mutationOptions({ onSuccess: addToCache }));
+}
+
+// One request per model; each lands in the cache as it is created, so a failure part way keeps
+// the models added before it.
+export function useCreateModels() {
+  const rpc = useRPC();
+  const addToCache = useAddModelToCache();
+  return useMutation(() => ({
+    mutationFn: async ({ providerId, names }: { providerId: string; names: string[] }) => {
+      for (const name of names) addToCache(await rpc().models.create.call({ providerId, name }));
+    },
+  }));
 }
 
 function useForgetModels() {

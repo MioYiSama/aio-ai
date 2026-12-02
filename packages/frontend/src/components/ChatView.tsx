@@ -6,10 +6,12 @@ import { createEffect, createMemo, For, Match, onCleanup, Show, Switch } from "s
 
 import { chatClient, useChatSnapshot } from "../lib/chat";
 import { useMessages, useRPC } from "../lib/queries";
+import { TOOL_NAMES } from "../lib/tool-calls";
 import { m } from "../paraglide/messages.js";
 import { Composer } from "./Composer";
 import { Markdown } from "./Markdown";
 import { collapsiblePanel } from "./styles";
+import { ToolCall } from "./ToolCall";
 
 // How close to the bottom still counts as following the reply.
 const pinThreshold = 48;
@@ -77,8 +79,7 @@ export function ChatView(props: { conversation: Conversation }) {
                           (part) =>
                             part.type === "text" ||
                             part.type === "thinking" ||
-                            (part.type === "tool-call" &&
-                              (part.name === "search" || part.name === "fetch")),
+                            (part.type === "tool-call" && TOOL_NAMES.has(part.name)),
                         )}
                         keyed={false}
                       >
@@ -89,27 +90,25 @@ export function ChatView(props: { conversation: Conversation }) {
                               return value.content;
                             return "";
                           };
-                          const webTool = () => {
+                          const toolCall = () => {
                             const value = part();
                             if (value.type === "tool-call") return value;
                           };
                           const isLatestMessage = () => index === snapshot().messages.length - 1;
                           return (
                             <Switch>
-                              <Match when={webTool()}>
+                              <Match when={toolCall()}>
                                 {(call) => (
-                                  <p class="text-fg-muted text-xs" role="status">
-                                    {call().name === "search"
-                                      ? m.web_tool_search()
-                                      : m.web_tool_fetch()}
-                                    {call().state === "error"
-                                      ? ` · ${m.web_tool_failed()}`
-                                      : call().state !== "complete" &&
-                                          snapshot().isLoading &&
-                                          isLatestMessage()
-                                        ? ` · ${m.web_tool_running()}`
-                                        : ""}
-                                  </p>
+                                  <ToolCall
+                                    part={call()}
+                                    message={message()}
+                                    running={
+                                      call().state !== "complete" &&
+                                      call().state !== "error" &&
+                                      snapshot().isLoading &&
+                                      isLatestMessage()
+                                    }
+                                  />
                                 )}
                               </Match>
                               <Match when={part().type === "text"}>

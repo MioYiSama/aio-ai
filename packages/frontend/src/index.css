@@ -289,6 +289,13 @@
       text-align: end;
       user-select: none;
     }
+    /* Tool output starts mid-file; count from the real first line. */
+    & .tool-code .th-line {
+      counter-increment: tool-line;
+    }
+    & .tool-code .th-line::before {
+      content: counter(tool-line);
+    }
     & .th-attr {
       color: var(--th-attr);
     }

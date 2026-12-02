@@ -1,6 +1,8 @@
 import { render } from "@solidjs/web";
+import { HotkeysProvider } from "@tanstack/solid-hotkeys";
 import { createRouter, RouterProvider } from "@tanstack/solid-router";
 
+import { appHotkeys, storeCustomHotkeys, storedCustomHotkeys } from "./lib/hotkeys";
 import createRPC from "./lib/rpc";
 import { initTheme } from "./lib/theme";
 import { getLocale } from "./paraglide/runtime.js";
@@ -18,4 +20,18 @@ declare module "@tanstack/solid-router" {
   }
 }
 
-render(() => <RouterProvider router={router} />, document.body);
+// Read once: afterwards the provider holds them, and saves each change.
+const customHotkeys = storedCustomHotkeys();
+
+render(
+  () => (
+    <HotkeysProvider
+      appHotkeys={appHotkeys}
+      customHotkeys={customHotkeys}
+      onCustomHotkeysChange={storeCustomHotkeys}
+    >
+      <RouterProvider router={router} />
+    </HotkeysProvider>
+  ),
+  document.body,
+);

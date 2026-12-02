@@ -1,18 +1,62 @@
 import type { Conversation } from "@aio-ai/backend/types";
 import type { JSX } from "@solidjs/web";
+import { createFormatForAria, useAppHotkeys } from "@tanstack/solid-hotkeys";
 import { Link } from "@tanstack/solid-router";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@ui-sdk/solid/alert-dialog";
 import { Button } from "@ui-sdk/solid/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
-import { createMemo, createSignal, For } from "solid-js";
+import { Input } from "@ui-sdk/solid/input";
+import {
+  createMenuController,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  type MenuController,
+  MenuItem,
+  MenuItemIcon,
+  MenuTrigger,
+} from "@ui-sdk/solid/menu";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 
-import { useConversations, useCreateConversation, useProjects } from "../lib/queries";
+import {
+  useConversations,
+  useCreateConversation,
+  useCreateProject,
+  useProjects,
+  useRemoveConversation,
+  useUpdateConversation,
+} from "../lib/queries";
 import { readStringArray, writeStorageJson } from "../lib/storage";
 import { m } from "../paraglide/messages.js";
-import { ChevronDownIcon, FolderIcon, FolderOpenIcon, PlusIcon, StoreIcon } from "./icons";
-import { NewProjectDialog } from "./NewProjectDialog";
+import {
+  ChevronDownIcon,
+  EllipsisIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  PencilIcon,
+  PlusIcon,
+  StoreIcon,
+  TrashIcon,
+} from "./icons";
 import { QueryBoundary } from "./QueryBoundary";
-import { collapsiblePanel, iconButton, sidebarButton } from "./styles";
+import {
+  collapsiblePanel,
+  dialogBackdrop,
+  dialogContent,
+  iconButton,
+  popupContent,
+  pressable,
+  sidebarButton,
+} from "./styles";
 import { TitleTooltip } from "./TitleTooltip";
+import { closeTab } from "./Workspace";
 
 const closedSectionsKey = "aio-ai:closed-sections";
 
@@ -34,6 +78,16 @@ export function Sidebar(props: { class?: string }) {
   const conversations = useConversations();
   const projects = useProjects();
   const createConversation = useCreateConversation();
+  const addProject = useCreateProject();
+  const removeConversation = useRemoveConversation(closeTab);
+  const shortcuts = useAppHotkeys();
+  const formatForAria = createFormatForAria();
+
+  const menu = createMenuController<Conversation>();
+  const [renamingId, setRenamingId] = createSignal<string>();
+  // Kept after the dialog closes, so its text stays put while it animates out.
+  const [deleteTarget, setDeleteTarget] = createSignal<Conversation>();
+  const [deleteOpen, setDeleteOpen] = createSignal(false);
 
   const groupedConversations = createMemo(() => {
     const root: Conversation[] = [];
@@ -64,6 +118,7 @@ export function Sidebar(props: { class?: string }) {
           action={
             <Button
               aria-label={m.new_conversation()}
+              aria-keyshortcuts={formatForAria(shortcuts()["conversation.new"].hotkey)}
               class={iconButton}
               onClick={() => createConversation(null)}
             >
@@ -76,7 +131,12 @@ export function Sidebar(props: { class?: string }) {
               <For each={groupedConversations().root}>
                 {(conversation) => (
                   <li>
-                    <ConversationLink id={conversation.id} title={conversation.title} />
+                    <ConversationItem
+                      conversation={conversation}
+                      menu={menu}
+                      renaming={renamingId() === conversation.id}
+                      onRenameEnd={() => setRenamingId(undefined)}
+                    />
                   </li>
                 )}
               </For>
@@ -84,7 +144,19 @@ export function Sidebar(props: { class?: string }) {
           </QueryBoundary>
         </SidebarSection>
 
-        <SidebarSection id="projects" title={m.projects()} action={<NewProjectDialog />}>
+        <SidebarSection
+          id="projects"
+          title={m.projects()}
+          action={
+            <Button
+              aria-label={m.add_project_folder()}
+              class={iconButton}
+              onClick={() => addProject()}
+            >
+              <PlusIcon class="size-4 shrink-0" />
+            </Button>
+          }
+        >
           <QueryBoundary>
             <ul>
               <For each={projects.data}>
@@ -116,7 +188,12 @@ export function Sidebar(props: { class?: string }) {
                           <For each={groupedConversations().byProject.get(project.id) ?? []}>
                             {(conversation) => (
                               <li>
-                                <ConversationLink id={conversation.id} title={conversation.title} />
+                                <ConversationItem
+                                  conversation={conversation}
+                                  menu={menu}
+                                  renaming={renamingId() === conversation.id}
+                                  onRenameEnd={() => setRenamingId(undefined)}
+                                />
                               </li>
                             )}
                           </For>
@@ -130,6 +207,60 @@ export function Sidebar(props: { class?: string }) {
           </QueryBoundary>
         </SidebarSection>
       </div>
+
+      <Menu
+        controller={menu}
+        onAction={(action) => {
+          const conversation = menu.getPayload();
+          if (!conversation) return;
+          if (action === "rename") {
+            setRenamingId(conversation.id);
+          } else {
+            setDeleteTarget(conversation);
+            setDeleteOpen(true);
+          }
+        }}
+      >
+        <MenuContent class={`${popupContent} min-w-36`}>
+          <MenuItem value="rename" class="gap-2 py-1.5">
+            <MenuItemIcon>
+              <PencilIcon class="size-4" />
+            </MenuItemIcon>
+            {m.rename()}
+          </MenuItem>
+          <MenuItem value="delete" class="text-danger gap-2 py-1.5">
+            <MenuItemIcon>
+              <TrashIcon class="size-4" />
+            </MenuItemIcon>
+            {m.delete()}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+
+      <AlertDialog open={deleteOpen()} onOpenChange={setDeleteOpen}>
+        <AlertDialogBackdrop class={dialogBackdrop} />
+        <AlertDialogContent class={dialogContent}>
+          <AlertDialogTitle class="text-base font-semibold wrap-break-word">
+            {m.delete_conversation_title({
+              title: deleteTarget()?.title ?? m.untitled_conversation(),
+            })}
+          </AlertDialogTitle>
+          <AlertDialogDescription class="text-fg-muted">
+            {m.delete_conversation_description()}
+          </AlertDialogDescription>
+          <div class="flex justify-end gap-2">
+            <AlertDialogClose class={pressable}>{m.cancel()}</AlertDialogClose>
+            <AlertDialogClose
+              value="confirm"
+              data-variant="destructive"
+              class={pressable}
+              action={() => removeConversation(deleteTarget()!.id)}
+            >
+              {m.delete()}
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </aside>
   );
 }
@@ -163,6 +294,88 @@ function SidebarSection(props: {
   );
 }
 
+// Right-clicking a conversation or pressing its "more" button opens the one shared menu.
+function ConversationItem(props: {
+  conversation: Conversation;
+  menu: MenuController<Conversation>;
+  renaming: boolean;
+  onRenameEnd: () => void;
+}) {
+  return (
+    <Show
+      when={props.renaming}
+      fallback={
+        <MenuContextTrigger
+          controller={props.menu}
+          payload={props.conversation}
+          class="group/conversation relative"
+        >
+          <ConversationLink id={props.conversation.id} title={props.conversation.title} />
+          <MenuTrigger
+            controller={props.menu}
+            payload={props.conversation}
+            aria-label={m.conversation_actions()}
+            class={`${iconButton} absolute inset-y-0.5 inset-e-0.5 opacity-0 group-hover/conversation:opacity-100 focus-visible:opacity-100 data-open:opacity-100`}
+          >
+            <EllipsisIcon class="size-4 shrink-0" />
+          </MenuTrigger>
+        </MenuContextTrigger>
+      }
+    >
+      <RenameInput conversation={props.conversation} onDone={props.onRenameEnd} />
+    </Show>
+  );
+}
+
+// Enter or leaving the field saves; Escape keeps the old title.
+function RenameInput(props: { conversation: Conversation; onDone: () => void }) {
+  const updateConversation = useUpdateConversation();
+  const [value, setValue] = createSignal(props.conversation.title ?? "");
+  let input: HTMLInputElement | undefined;
+  let done = false;
+
+  const finish = (save: boolean) => {
+    if (done) return;
+    done = true;
+    const title = value().trim();
+    if (save && title && title !== props.conversation.title) {
+      void updateConversation
+        .mutate({ id: props.conversation.id, title })
+        .catch((error) => console.error("Couldn't rename conversation", error));
+    }
+    props.onDone();
+  };
+
+  // The menu that started the rename hands focus back to its trigger first; this takes it after.
+  onSettled(() => {
+    input!.focus();
+    input!.select();
+  });
+
+  return (
+    <Input
+      ref={(element) => (input = element)}
+      aria-label={m.rename_conversation()}
+      placeholder={m.untitled_conversation()}
+      maxlength={200}
+      value={value()}
+      onValueChange={setValue}
+      onKeyDown={(event) => {
+        if (event.isComposing) return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finish(true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          finish(false);
+        }
+      }}
+      onBlur={() => finish(true)}
+      class="h-8 w-full px-2"
+    />
+  );
+}
+
 function ConversationLink(props: { id: string; title: string | null }) {
   return (
     <TitleTooltip
@@ -174,7 +387,7 @@ function ConversationLink(props: { id: string; title: string | null }) {
           params={{ conversationId: props.id }}
         />
       )}
-      class="text-fg-muted hover:bg-muted hover:text-fg animate-in fade-in-0 data-[status=active]:bg-muted data-[status=active]:text-fg flex h-8 w-full min-w-0 items-center justify-start rounded-md border-0 bg-transparent px-2 font-normal no-underline transition-colors duration-200 data-[status=active]:font-medium"
+      class="text-fg-muted hover:bg-muted hover:text-fg animate-in fade-in-0 data-[status=active]:bg-muted data-[status=active]:text-fg flex h-8 w-full min-w-0 items-center justify-start rounded-md border-0 bg-transparent px-2 pe-8 font-normal no-underline transition-colors duration-200 data-[status=active]:font-medium"
     />
   );
 }
