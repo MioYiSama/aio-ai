@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": [
+      "vite/client",
+      "node",
+      "@aio-ai/solid-svgr/client",
+      "@aio-ai/vite-plugin-electron/types"
+    ],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": ["src", "*.ts"]
+}

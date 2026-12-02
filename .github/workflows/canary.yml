@@ -25,31 +25,28 @@ jobs:
               ~/Library/Caches/electron
               ~/Library/Caches/electron-builder
             files: |
-              packages/app/release/*.dmg
-              packages/app/release/*.zip
+              release/*.dmg
+              release/*.zip
           - os: windows-latest
             target: --win --x64
             cache: |
               ~/AppData/Local/electron/Cache
               ~/AppData/Local/electron-builder/Cache
-            files: packages/app/release/*.exe
+            files: release/*.exe
           - os: ubuntu-latest
             target: --linux --x64
             cache: |
               ~/.cache/electron
               ~/.cache/electron-builder
-            files: packages/app/release/*.AppImage
+            files: release/*.AppImage
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: packages/app
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/cache@v6
         with:
           path: ${{ matrix.cache }}
-          key: electron-builder-${{ matrix.os }}-${{ hashFiles('pnpm-lock.yaml', 'packages/app/package.json') }}
+          key: electron-builder-${{ matrix.os }}-${{ hashFiles('pnpm-lock.yaml', 'package.json') }}
           restore-keys: |
             electron-builder-${{ matrix.os }}-
 

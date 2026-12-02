@@ -1,16 +1,60 @@
 {
   "name": "aio-ai",
+  "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "imports": {
+    "#main/*": "./src/main/*.ts"
+  },
   "scripts": {
     "dev": "vp dev",
-    "pack": "vpr -C packages/app pack",
-    "start": "vpr -C packages/app start",
+    "start": "vp preview",
+    "pack": "vp build && electron-builder",
+    "generate": "drizzle-kit generate",
     "check": "vp check",
     "fix": "vp check --fix",
     "test": "vp test"
   },
+  "dependencies": {
+    "@iconify-icons/vscode-icons": "catalog:",
+    "@lobehub/icons-static-svg": "catalog:",
+    "@orpc/client": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@solidjs/web": "catalog:",
+    "@tanstack/ai": "catalog:",
+    "@tanstack/ai-anthropic": "catalog:",
+    "@tanstack/ai-client": "catalog:",
+    "@tanstack/ai-gemini": "catalog:",
+    "@tanstack/ai-openai": "catalog:",
+    "@tanstack/highlight": "catalog:",
+    "@tanstack/markdown": "catalog:",
+    "@tanstack/solid-hotkeys": "catalog:",
+    "@tanstack/solid-query": "catalog:",
+    "@tanstack/solid-router": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
+    "drizzle-orm": "catalog:",
+    "katex": "catalog:",
+    "lucide-static": "catalog:",
+    "solid-js": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
+    "valibot": "catalog:"
+  },
   "devDependencies": {
     "@aio-ai/oxlint-plugin-tailwindcss": "workspace:*",
+    "@aio-ai/solid-svgr": "workspace:*",
+    "@aio-ai/vite-plugin-electron": "workspace:*",
+    "@inlang/paraglide-js": "catalog:",
+    "@solidjs/vite-plugin": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/router-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "electron": "catalog:",
+    "electron-builder": "catalog:",
+    "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "devEngines": {
@@ -24,5 +68,28 @@
       "version": "26.14.0",
       "onFail": "download"
     }
-  }
+  },
+  "build": {
+    "appId": "net.mioyi.aio-ai",
+    "directories": {
+      "app": "dist",
+      "output": "release"
+    },
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
+    "icon": "assets/icon.png",
+    "linux": {
+      "executableName": "aio-ai",
+      "target": "AppImage"
+    },
+    "mac": {
+      "icon": "assets/icon.icns",
+      "sign": {
+        "identity": "-"
+      }
+    }
+  },
+  "productName": "AIO AI"
 }

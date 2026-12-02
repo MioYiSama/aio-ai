@@ -1,14 +1,68 @@
-import { defineConfig } from "vite-plus";
+import { resolve } from "node:path";
+
+import solidSvgr from "@aio-ai/solid-svgr";
+import electron from "@aio-ai/vite-plugin-electron";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { defineConfig, type Plugin } from "vite-plus";
+
+// The renderer plugins resolve relative paths against Vite's root (src/renderer) or the cwd.
+const renderer = (path: string) => resolve(import.meta.dirname, "src/renderer", path);
+
+// Chromium always supports woff2, so dropping KaTeX's legacy woff/ttf fallbacks saves ~817 KB.
+const katexWoff2Only: Plugin = {
+  name: "aio-ai:katex-woff2-only",
+  enforce: "pre",
+  transform(code, id) {
+    if (!/[\\/]katex[\\/]dist[\\/]katex(?:\.min)?\.css(?:$|\?)/.test(id)) return null;
+    const stripped = code.replace(
+      /,url\([^)]+\.(?:woff|ttf)\)\s*format\(["'](?:woff|truetype)["']\)/g,
+      "",
+    );
+    return stripped === code ? null : { code: stripped, map: null };
+  },
+};
 
 const ignorePatterns = [
   ".agents",
-  "packages/backend/drizzle",
-  "packages/frontend/src/routeTree.gen.ts",
-  "packages/frontend/src/paraglide",
+  "drizzle",
+  "src/renderer/routeTree.gen.ts",
+  "src/renderer/paraglide",
 ];
 
 export default defineConfig({
-  defaultPackage: "packages/app",
+  // The root package is the app; vp would otherwise ask which workspace package to run.
+  defaultPackage: ".",
+  // The packaged renderer is served from app://renderer/ with history routing.
+  base: "/",
+  plugins: [
+    electron({
+      renderer: {
+        plugins: [
+          katexWoff2Only,
+          paraglideVitePlugin({
+            project: resolve(import.meta.dirname, "project.inlang"),
+            outdir: renderer("paraglide"),
+            emitTsDeclarations: true,
+            strategy: ["localStorage", "preferredLanguage", "baseLocale"],
+          }),
+          tanstackRouter({
+            target: "solid",
+            autoCodeSplitting: true,
+            routesDirectory: renderer("routes"),
+            generatedRouteTree: renderer("routeTree.gen.ts"),
+            tmpDir: resolve(import.meta.dirname, "node_modules/.tanstack"),
+          }),
+          solidSvgr({ svgProps: { "aria-hidden": "true" } }),
+          solid(),
+          tailwindcss(),
+        ],
+      },
+    }),
+  ],
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
   lint: {
     ignorePatterns,
     options: { typeAware: true, typeCheck: true },
@@ -18,7 +72,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["packages/frontend/**"],
+        files: ["src/renderer/**"],
         rules: {
           "tailwindcss/css-conflict": "error",
           "tailwindcss/invalid-apply": "error",
@@ -44,26 +98,16 @@ export default defineConfig({
     projects: [
       {
         test: {
-          name: "backend",
-          root: "packages/backend",
-          include: ["src/**/*.test.ts"],
-          environment: "node",
-        },
-      },
-      {
-        test: {
-          name: "app",
-          root: "packages/app",
-          include: ["src/**/*.test.ts"],
+          name: "node",
+          include: ["src/main/**/*.test.ts"],
           environment: "node",
         },
       },
       {
         resolve: { conditions: ["browser", "development"] },
         test: {
-          name: "frontend",
-          root: "packages/frontend",
-          include: ["src/**/*.test.{ts,tsx}"],
+          name: "renderer",
+          include: ["src/renderer/**/*.test.{ts,tsx}"],
           environment: "node",
         },
       },
