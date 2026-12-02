@@ -1,10 +1,22 @@
 # pnpm
 /ai-core
+/configure-selective-highlighting
+/custom-extensions
+/docs-features
 /drizzle
+/extend-language-support
+/integrate-framework-code-blocks
+/integrate-markdown-pipelines
+/octane-rendering
+/production-pipelines
+/react-rendering
 /reactivity-diagnostics
+/render-markdown
 /router-plugin
 /solid-2.0
 /solid-2.0-cheatsheet
+/solid-hotkeys
 /solid-router
+/theme-and-annotate-code
 /ui-sdk
 # pnpm end
