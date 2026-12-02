@@ -6,7 +6,9 @@ import { IPC_CHANNELS, isTheme, TITLEBAR_OVERLAY_COLORS } from "@aio-ai/backend/
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
+  Menu,
   nativeTheme,
   net,
   protocol,
@@ -83,6 +85,16 @@ if (hasSingleInstanceLock) {
           encrypt: (plain) => safeStorage.encryptStringAsync(plain),
           decrypt: (cipher) => safeStorage.decryptStringAsync(cipher),
         },
+        pickDirectory: async () => {
+          const options: Electron.OpenDialogOptions = {
+            properties: ["openDirectory", "createDirectory"],
+          };
+          const result =
+            mainWindow && !mainWindow.isDestroyed()
+              ? await dialog.showOpenDialog(mainWindow, options)
+              : await dialog.showOpenDialog(options);
+          return result.canceled ? null : (result.filePaths[0] ?? null);
+        },
       });
 
       app.once("will-quit", () => {
@@ -116,6 +128,25 @@ if (hasSingleInstanceLock) {
         if (!isTrustedSender(event.senderFrame)) return;
         openExternalSafely(url);
       });
+
+      // Electron's default menu closes the window on Mod+W. The renderer owns that key (it closes
+      // the active tab) and the other app shortcuts users can rebind, so the menu leaves them out.
+      const isMac = process.platform === "darwin";
+      Menu.setApplicationMenu(
+        Menu.buildFromTemplate([
+          ...(isMac ? [{ role: "appMenu" as const }] : []),
+          { role: "editMenu" },
+          { role: "viewMenu" },
+          {
+            role: "windowMenu",
+            submenu: [
+              { role: "minimize" },
+              { role: "zoom" },
+              ...(isMac ? [{ type: "separator" as const }, { role: "front" as const }] : []),
+            ],
+          },
+        ]),
+      );
 
       // Packaged builds carry the icon electron-builder embeds; unpackaged runs would show Electron's.
       const devIcon = app.isPackaged

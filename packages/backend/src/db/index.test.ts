@@ -43,7 +43,11 @@ describe("openDatabase", () => {
         .values({ providerId: provider.id, name: "gpt-5" })
         .returning()
         .get();
-      const project = db.insert(projects).values({ name: "Work" }).returning().get();
+      const project = db
+        .insert(projects)
+        .values({ name: "Work", path: "/tmp/work" })
+        .returning()
+        .get();
       const convo = db
         .insert(conversations)
         .values({ projectId: project.id, modelId: model.id })

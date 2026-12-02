@@ -1,12 +1,20 @@
 import { ORPCError } from "@orpc/server";
-import { chat, StreamProcessor, type UIMessage } from "@tanstack/ai";
+import {
+  chat,
+  combineStrategies,
+  maxIterations,
+  StreamProcessor,
+  untilFinishReason,
+  type AnyServerTool,
+  type UIMessage,
+} from "@tanstack/ai";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
 
 import { createChatOptions, loadTarget } from "../ai";
 import { base } from "../context";
 import { getSettingsRow } from "../db";
-import { conversations, messages, settings } from "../db/schema";
+import { conversations, messages, projects, settings } from "../db/schema";
 import { decryptSecret } from "../secrets";
 import { idSchema, nonEmptyText } from "../validation";
 import {
@@ -14,6 +22,7 @@ import {
   deepSeekToolReplay,
   extractAllowedUrlsFromMessages,
 } from "../web-tools";
+import { createWorkspaceTools, workspaceSystemPrompt } from "../workspace-tools";
 import { listMessages } from "./messages";
 
 const sendInput = v.object({
@@ -37,6 +46,9 @@ export default {
       .get();
     if (!conversation) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
     if (!conversation.modelId) throw new ORPCError("BAD_REQUEST", { message: "No model selected" });
+    const project = conversation.projectId
+      ? db.select().from(projects).where(eq(projects.id, conversation.projectId)).get()
+      : undefined;
 
     const target = loadTarget(db, conversation.modelId);
 
@@ -66,7 +78,7 @@ export default {
     const options = await createChatOptions(target, secrets, conversation.reasoningEffort, all, db);
 
     const webService = getSettingsRow(db);
-    let tools: ReturnType<typeof createDeepSeekWebTools> | undefined;
+    let webTools: AnyServerTool[] = [];
     if (webService?.deepseekWebApiKey) {
       try {
         const webApiKey = await decryptSecret(
@@ -79,7 +91,7 @@ export default {
               .run();
           },
         );
-        tools = createDeepSeekWebTools(webApiKey, {
+        webTools = createDeepSeekWebTools(webApiKey, {
           allowedUrls: extractAllowedUrlsFromMessages(all),
         });
       } catch (error) {
@@ -90,6 +102,11 @@ export default {
         );
       }
     }
+    const tools: AnyServerTool[] = [
+      ...(project ? createWorkspaceTools(project.path) : []),
+      ...webTools,
+    ];
+    const hasTools = tools.length > 0;
 
     if (!isRetry) {
       db.insert(messages)
@@ -115,6 +132,15 @@ export default {
         .filter((message) => !persisted.has(message.id) && message.parts.length > 0);
       if (pending.length === 0) return;
       db.transaction((tx) => {
+        // Deleted while the reply streamed: its messages have nowhere to go.
+        if (
+          !tx
+            .select({ id: conversations.id })
+            .from(conversations)
+            .where(eq(conversations.id, conversation.id))
+            .get()
+        )
+          return;
         for (const message of pending) {
           tx.insert(messages)
             .values({
@@ -149,10 +175,19 @@ export default {
         ...options,
         threadId: conversation.id,
         abortController,
-        tools,
-        middleware:
-          tools &&
-          (provider.kind === "gemini-interactions"
+        tools: hasTools ? tools : undefined,
+        ...(project
+          ? {
+              systemPrompts: [workspaceSystemPrompt(project.path)],
+              agentLoopStrategy: combineStrategies([
+                maxIterations(100),
+                untilFinishReason(["length"]),
+              ]),
+            }
+          : {}),
+        middleware: !hasTools
+          ? undefined
+          : provider.kind === "gemini-interactions"
             ? [
                 {
                   onConfig(context, config) {
@@ -168,7 +203,7 @@ export default {
               ]
             : nativeDeepSeek
               ? [deepSeekToolReplay]
-              : undefined),
+              : undefined,
       })) {
         processor.processChunk(chunk);
         if (

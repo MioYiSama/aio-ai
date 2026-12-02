@@ -1,3 +1,7 @@
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+
 import { call } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -24,7 +28,7 @@ function makeContext(secretsOverride?: Partial<Secrets>): Context {
     },
     ...secretsOverride,
   };
-  return { db, secrets };
+  return { db, secrets, pickDirectory: async () => null };
 }
 
 describe("oRPC backend routes", () => {
@@ -147,6 +151,8 @@ describe("oRPC backend routes", () => {
 
   it("prevents orphaned user messages on missing key and rejects cross-conversation message ID collision", async () => {
     const context = makeContext();
+    const dir = mkdtempSync(join(tmpdir(), "aio-proj-"));
+    context.pickDirectory = async () => dir;
     try {
       const provider = await call(
         providersRouter.create,
@@ -158,7 +164,7 @@ describe("oRPC backend routes", () => {
         { providerId: provider.id, name: "claude-3-5-sonnet" },
         { context },
       );
-      const project = await call(projectsRouter.create, { name: "P1" }, { context });
+      const project = (await call(projectsRouter.create, undefined, { context }))!;
       const c1 = await call(conversationsRouter.create, { projectId: project.id }, { context });
       const c2 = await call(conversationsRouter.create, { projectId: project.id }, { context });
       await call(conversationsRouter.update, { id: c1.id, modelId: model.id }, { context });
@@ -200,6 +206,65 @@ describe("oRPC backend routes", () => {
       }).rejects.toMatchObject({ code: "CONFLICT" });
     } finally {
       context.db.$client.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("renames a conversation and deletes it with its messages", async () => {
+    const context = makeContext();
+    try {
+      const conversation = await call(conversationsRouter.create, { projectId: null }, { context });
+      context.db
+        .insert(messages)
+        .values({
+          id: "msg-1",
+          conversationId: conversation.id,
+          role: "user",
+          parts: [{ type: "text", content: "hi" }],
+        })
+        .run();
+
+      await expect(
+        call(conversationsRouter.update, { id: conversation.id, title: "  " }, { context }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      const renamed = await call(
+        conversationsRouter.update,
+        { id: conversation.id, title: "  Trip plans " },
+        { context },
+      );
+      expect(renamed.title).toBe("Trip plans");
+      // Changing the model keeps the title.
+      const updated = await call(
+        conversationsRouter.update,
+        { id: conversation.id, reasoningEffort: renamed.reasoningEffort },
+        { context },
+      );
+      expect(updated.title).toBe("Trip plans");
+
+      await call(conversationsRouter.remove, { id: conversation.id }, { context });
+      expect(await call(conversationsRouter.list, undefined, { context })).toHaveLength(0);
+      expect(context.db.select().from(messages).all()).toHaveLength(0);
+    } finally {
+      context.db.$client.close();
+    }
+  });
+
+  it("adds a picked folder as a project once", async () => {
+    const context = makeContext();
+    const dir = mkdtempSync(join(tmpdir(), "aio-proj-"));
+    try {
+      expect(await call(projectsRouter.create, undefined, { context })).toBeNull();
+
+      context.pickDirectory = async () => dir;
+      const first = (await call(projectsRouter.create, undefined, { context }))!;
+      const second = (await call(projectsRouter.create, undefined, { context }))!;
+      expect(second.id).toBe(first.id);
+      expect(first.path).toBe(realpathSync(dir));
+      expect(first.name).toBe(basename(realpathSync(dir)));
+      expect(await call(projectsRouter.list, undefined, { context })).toHaveLength(1);
+    } finally {
+      context.db.$client.close();
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

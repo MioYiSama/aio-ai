@@ -8,7 +8,7 @@ import { base } from "../context";
 import { getSettingsRow } from "../db";
 import { conversations, messages, models, projects } from "../db/schema";
 import { DEFAULT_REASONING_EFFORT, extractMessageText } from "../shared";
-import { idSchema, reasoningEffortSchema } from "../validation";
+import { idSchema, nonEmptyText, reasoningEffortSchema } from "../validation";
 
 const TITLE_TIMEOUT_MS = 30_000;
 
@@ -18,8 +18,13 @@ const createInput = v.object({
 
 const updateInput = v.object({
   id: idSchema,
+  title: v.optional(nonEmptyText("Title", 200)),
   modelId: v.optional(v.nullable(idSchema)),
   reasoningEffort: v.optional(reasoningEffortSchema),
+});
+
+const removeInput = v.object({
+  id: idSchema,
 });
 
 const generateTitleInput = v.object({
@@ -63,6 +68,7 @@ export default {
     const updated = db
       .update(conversations)
       .set({
+        title: input.title ?? current.title,
         modelId: input.modelId === undefined ? current.modelId : input.modelId,
         reasoningEffort: input.reasoningEffort ?? current.reasoningEffort,
       })
@@ -71,6 +77,10 @@ export default {
       .get();
     if (!updated) throw new ORPCError("NOT_FOUND", { message: "Conversation not found" });
     return updated;
+  }),
+  // Its messages go with it through the foreign key's cascade.
+  remove: base.input(removeInput).handler(({ input, context: { db } }) => {
+    db.delete(conversations).where(eq(conversations.id, input.id)).run();
   }),
   generateTitle: base
     .input(generateTitleInput)

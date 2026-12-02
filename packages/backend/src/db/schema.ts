@@ -36,11 +36,16 @@ export const settings = sqliteTable("settings", {
   smallModelId: text("small_model_id").references(() => models.id, { onDelete: "set null" }),
   deepseekWebApiKey: blob("deepseek_web_api_key", { mode: "buffer" }),
 });
-export const projects = sqliteTable("projects", {
-  id: id(),
-  name: text().notNull(),
-  createdAt: createdAt(),
-});
+export const projects = sqliteTable(
+  "projects",
+  {
+    id: id(),
+    name: text().notNull(),
+    path: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("projects_path_unique").on(t.path)],
+);
 export const conversations = sqliteTable(
   "conversations",
   {

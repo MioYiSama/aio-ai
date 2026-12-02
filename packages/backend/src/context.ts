@@ -16,6 +16,7 @@ export interface Secrets {
 export interface Context {
   db: Database;
   secrets: Secrets;
+  pickDirectory(): Promise<string | null>;
 }
 
 export const base = os.$context<Context>();

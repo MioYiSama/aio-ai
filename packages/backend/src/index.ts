@@ -5,9 +5,13 @@ import type { Context, Secrets } from "./context";
 import { openDatabase } from "./db";
 import router from "./routes";
 
-export function createBackend(options: { databasePath: string; secrets: Secrets }) {
+export function createBackend(options: {
+  databasePath: string;
+  secrets: Secrets;
+  pickDirectory: Context["pickDirectory"];
+}) {
   const db = openDatabase(options.databasePath);
-  const context: Context = { db, secrets: options.secrets };
+  const context: Context = { db, secrets: options.secrets, pickDirectory: options.pickDirectory };
   const handler = new RPCHandler(router, {
     interceptors: [
       onError((error) => {
