@@ -299,6 +299,8 @@ catalogs:
       version: 1.8.0
 
 patchedDependencies:
+  '@inlang/paraglide-js@3.2.2': 82fc6e8c4d184350762d86669781dea299c4384f15cf5018b07c80573641a078
+  '@tanstack/solid-hotkeys@0.28.5': c55aece825204425767bc75b7b7ffc484a77b00bc5dd630531f29df8bfaa61b0
   app-builder-lib@27.0.0-alpha.15: a40ae0d52a08fb1b9aa74d5a07fe00b4796863a4d1030b9523dc5cf896a37aff
 
 importers:
@@ -346,7 +348,7 @@ importers:
         version: 1.2.1
       '@tanstack/solid-hotkeys':
         specifier: 'catalog:'
-        version: 0.28.5(solid-js@2.0.4)
+        version: 0.28.5(patch_hash=c55aece825204425767bc75b7b7ffc484a77b00bc5dd630531f29df8bfaa61b0)(solid-js@2.0.4)
       '@tanstack/solid-query':
         specifier: 'catalog:'
         version: 6.0.0-rc.6(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
@@ -392,7 +394,7 @@ importers:
         version: link:packages/vite-plugin-electron
       '@inlang/paraglide-js':
         specifier: 'catalog:'
-        version: 3.2.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0))
+        version: 3.2.2(patch_hash=82fc6e8c4d184350762d86669781dea299c4384f15cf5018b07c80573641a078)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0))
       '@solidjs/vite-plugin':
         specifier: 'catalog:'
         version: 3.0.1(@babel/core@7.29.16(supports-color@7.2.0))(@solidjs/web@2.0.4(solid-js@2.0.4))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0))(solid-js@2.0.4)
@@ -4186,7 +4188,7 @@ snapshots:
 
   '@iconify/types@2.0.0': {}
 
-  '@inlang/paraglide-js@3.2.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0))':
+  '@inlang/paraglide-js@3.2.2(patch_hash=82fc6e8c4d184350762d86669781dea299c4384f15cf5018b07c80573641a078)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0))':
     dependencies:
       '@inlang/recommend-sherlock': 0.2.2
       '@inlang/sdk': 4.3.0
@@ -5030,7 +5032,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/solid-hotkeys@0.28.5(solid-js@2.0.4)':
+  '@tanstack/solid-hotkeys@0.28.5(patch_hash=c55aece825204425767bc75b7b7ffc484a77b00bc5dd630531f29df8bfaa61b0)(solid-js@2.0.4)':
     dependencies:
       '@tanstack/hotkeys': 0.40.2
       solid-js: 2.0.4

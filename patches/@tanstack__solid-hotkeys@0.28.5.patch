@@ -1,0 +1,21 @@
+diff --git a/dist/appHotkeys.js b/dist/appHotkeys.js
+index ed03e2bf916459724d0c628fe2b1d04e153c71f5..9495d8f743d7dbc5952d9121a1797a613a37f65a 100644
+--- a/dist/appHotkeys.js
++++ b/dist/appHotkeys.js
+@@ -1,13 +1,14 @@
+ import { createHotkeyRegistrations } from "./createHotkeyRegistrations.js";
+ import { useAppHotkeysStoreSource } from "./defaultOptions.js";
+ import { bindCustomHotkeyActions, requireAppHotkeysStore } from "@tanstack/hotkeys/adapter";
+-import { createMemo } from "solid-js";
++import { createMemo, untrack } from "solid-js";
+ 
+ // src/appHotkeys.ts
+ function useRequiredStore(name) {
+ 	const source = useAppHotkeysStoreSource();
+ 	const message = `${name} requires a HotkeysProvider with an appHotkeys prop`;
+-	const initial = requireAppHotkeysStore(source.store, message);
++	// Fail fast without a provider; this setup-time read must not subscribe the component.
++	const initial = untrack(() => requireAppHotkeysStore(source.store, message));
+ 	return {
+ 		store: () => requireAppHotkeysStore(source.store ?? initial, message),
+ 		state: source.state

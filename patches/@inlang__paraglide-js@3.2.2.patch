@@ -1,0 +1,23 @@
+diff --git a/dist/bundler-plugins/virtual-messages.js b/dist/bundler-plugins/virtual-messages.js
+index 6172b756a426dcbe8a82c85f0525fa507b35e69d..99877bfe74fdfa62aa0b1373ec487542ae4e9719 100644
+--- a/dist/bundler-plugins/virtual-messages.js
++++ b/dist/bundler-plugins/virtual-messages.js
+@@ -141,12 +141,18 @@ export function virtualMessages(directory, initial) {
+  * the only ones Vite 5 has.
+  */
+ function reloadEnvironments(server, ids) {
++    // An empty module graph has served nothing, so there is nothing to reload. Vite would still
++    // buffer the reload and replay it to the first client, reloading its first page load.
+     if (!server.environments) {
++        if (server.moduleGraph.idToModuleMap.size === 0)
++            return;
+         invalidate(server.moduleGraph, ids);
+         server.ws.send({ type: "full-reload" });
+         return;
+     }
+     for (const environment of Object.values(server.environments)) {
++        if (environment.moduleGraph.idToModuleMap.size === 0)
++            continue;
+         invalidate(environment.moduleGraph, ids);
+         environment.hot.send({ type: "full-reload" });
+     }

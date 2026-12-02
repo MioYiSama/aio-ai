@@ -43,6 +43,8 @@ catalog:
   vite-plus: ^1.8.0
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
 patchedDependencies:
+  "@inlang/paraglide-js@3.2.2": patches/@inlang__paraglide-js@3.2.2.patch
+  "@tanstack/solid-hotkeys@0.28.5": patches/@tanstack__solid-hotkeys@0.28.5.patch
   app-builder-lib@27.0.0-alpha.15: patches/app-builder-lib@27.0.0-alpha.15.patch
 
 skills:
