@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `deepseek_web_api_key` blob;

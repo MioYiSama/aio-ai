@@ -34,6 +34,7 @@ import {
   useCreateModel,
   useCreateProvider,
   useProviders,
+  useRemoteModels,
   useRemoveModel,
   useRemoveProvider,
   useUpdateProvider,
@@ -103,11 +104,20 @@ function ProvidersEditor(props: { providers: ProviderView[] }) {
           const selectedProvider = createMemo(() =>
             props.providers.find((provider) => provider.id === id),
           );
+          const [revision, setRevision] = createSignal(1);
           return (
             <div class="scroll-fade-y -ms-1 flex min-w-0 flex-1 scrollbar-gutter-stable flex-col gap-6 overflow-y-auto ps-1 pe-2 pb-4">
-              <ProviderForm provider={selectedProvider()} onCreated={setSelected} />
+              <ProviderForm
+                provider={selectedProvider()}
+                onCreated={setSelected}
+                onSaved={() => setRevision((value) => value + 1)}
+              />
               <Show when={selectedProvider()}>
-                {(provider) => <ModelList provider={provider()} />}
+                {(provider) => (
+                  <Show when={revision()} keyed>
+                    {(_revision) => <ModelList provider={provider()} />}
+                  </Show>
+                )}
               </Show>
             </div>
           );
@@ -120,6 +130,7 @@ function ProvidersEditor(props: { providers: ProviderView[] }) {
 function ProviderForm(props: {
   provider: ProviderView | undefined;
   onCreated: (id: string) => void;
+  onSaved: () => void;
 }) {
   const createProvider = useCreateProvider();
   const updateProvider = useUpdateProvider();
@@ -165,7 +176,10 @@ function ProviderForm(props: {
       const updated = await updateProvider
         .mutate({ id, ...fields, ...(key && { apiKey: key }) })
         .catch(() => null);
-      if (updated) setApiKey("");
+      if (updated) {
+        setApiKey("");
+        props.onSaved();
+      }
     }
   }
 
@@ -308,7 +322,12 @@ function ProviderForm(props: {
 function ModelList(props: { provider: ProviderView }) {
   const createModel = useCreateModel();
   const removeModel = useRemoveModel();
+  const remoteModels = useRemoteModels();
   const [modelName, setModelName] = createSignal("");
+  const availableModels = createMemo(() => {
+    const existing = new Set(props.provider.models.map((model) => model.name));
+    return (remoteModels.data ?? []).filter((name) => !existing.has(name));
+  });
 
   return (
     <section aria-labelledby="provider-models" class="flex flex-col gap-2">
@@ -335,6 +354,51 @@ function ModelList(props: { provider: ProviderView }) {
           )}
         </For>
       </ul>
+      <div class="flex flex-col gap-2">
+        <Button
+          type="button"
+          class={`${pressable} self-start`}
+          disabled={remoteModels.isPending}
+          onClick={() => void remoteModels.mutate(props.provider.id).catch(() => {})}
+        >
+          {remoteModels.isPending ? m.fetching_models() : m.fetch_models()}
+        </Button>
+        <Show when={remoteModels.isError}>
+          <p role="alert" class="text-danger text-sm">
+            {m.fetch_models_failed()}
+          </p>
+        </Show>
+        <Show when={remoteModels.isSuccess && !remoteModels.isPending}>
+          <Show
+            when={availableModels().length > 0}
+            fallback={<p class="text-fg-muted text-sm">{m.fetch_models_none()}</p>}
+          >
+            <p class="text-fg-muted text-sm">{m.remote_model_placeholder()}</p>
+            <ul
+              aria-label={m.remote_model_select()}
+              class="border-line max-h-40 overflow-y-auto rounded-md border"
+            >
+              <For each={availableModels()}>
+                {(name) => (
+                  <li>
+                    <Button
+                      type="button"
+                      class="hover:bg-muted block h-8 w-full min-w-0 truncate rounded-none border-0 bg-transparent px-2 text-start font-mono text-sm shadow-none"
+                      title={name}
+                      onClick={() => {
+                        setModelName(name);
+                        createModel.reset();
+                      }}
+                    >
+                      {name}
+                    </Button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
+        </Show>
+      </div>
       <form
         class="flex items-start gap-2"
         onSubmit={async (event) => {

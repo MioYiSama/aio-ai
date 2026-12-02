@@ -23,6 +23,7 @@ import { SettingsIcon } from "./icons";
 import { ModelSelect } from "./ModelSelect";
 import { ProvidersPanel } from "./ProvidersPanel";
 import { dialogBackdrop, dialogContent, iconButton, pressable, segmentedIndicator } from "./styles";
+import { WebServicePanel } from "./WebServicePanel";
 
 const settingsTab =
   "text-fg-muted hover:bg-muted hover:text-fg data-selected:bg-muted data-selected:text-fg h-8 justify-start rounded-md border-0 px-3 font-normal transition-colors data-selected:font-medium";
@@ -49,6 +50,9 @@ export function SettingsDialog() {
             <TabsTab value="providers" class={settingsTab}>
               {m.settings_providers()}
             </TabsTab>
+            <TabsTab value="web-service" class={settingsTab}>
+              {m.settings_web_service()}
+            </TabsTab>
           </TabsList>
           <TabsPanel
             value="general"
@@ -59,6 +63,13 @@ export function SettingsDialog() {
           </TabsPanel>
           <TabsPanel value="providers" keepMounted class="min-h-0 min-w-0 flex-1 ps-4">
             <ProvidersPanel />
+          </TabsPanel>
+          <TabsPanel
+            value="web-service"
+            keepMounted
+            class="scroll-fade-y min-w-0 flex-1 overflow-y-auto ps-4 pe-2 pb-4"
+          >
+            <WebServicePanel />
           </TabsPanel>
         </Tabs>
         <div class="flex justify-end">

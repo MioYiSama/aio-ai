@@ -28,6 +28,29 @@ export function useSettings() {
   return useQuery(() => rpc().settings.get.queryOptions());
 }
 
+export function useWebService() {
+  const rpc = useRPC();
+  return useQuery(() => rpc().settings.webService.get.queryOptions());
+}
+
+export function useUpdateWebService() {
+  const rpc = useRPC();
+  const queryClient = useQueryClient();
+  return useMutation(() =>
+    rpc().settings.webService.update.mutationOptions({
+      onSuccess: (status) =>
+        queryClient.setQueryData(rpc().settings.webService.get.queryKey(), status),
+    }),
+  );
+}
+
+export function useRemoteModels() {
+  const rpc = useRPC();
+  return useMutation(() => ({
+    mutationFn: (providerId: string) => rpc().models.listRemote.call({ providerId }),
+  }));
+}
+
 export function useProjects() {
   const rpc = useRPC();
   return useQuery(() => rpc().projects.list.queryOptions());

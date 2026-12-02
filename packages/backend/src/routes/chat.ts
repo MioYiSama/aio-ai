@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 
 import { createChatOptions, loadTarget } from "../ai";
 import { base } from "../context";
-import { conversations, messages } from "../db/schema";
+import { conversations, messages, settings } from "../db/schema";
+import { createDeepSeekWebTools, deepSeekToolReplay } from "../web-tools";
 import { listMessages } from "./messages";
 
 export default {
@@ -43,10 +44,43 @@ export default {
       let interactionId: string | undefined;
       try {
         const options = await createChatOptions(target, secrets, conversation.reasoningEffort, all);
+        const webService = db
+          .select({ apiKey: settings.deepseekWebApiKey })
+          .from(settings)
+          .where(eq(settings.id, 1))
+          .get();
+        const tools = webService?.apiKey
+          ? createDeepSeekWebTools(await secrets.decrypt(webService.apiKey))
+          : undefined;
+        const provider = target.provider;
+        const nativeDeepSeek =
+          provider.kind === "openai-chat" &&
+          provider.baseUrl &&
+          URL.parse(provider.baseUrl)?.hostname === "api.deepseek.com";
         for await (const chunk of chat({
           ...options,
           threadId: conversation.id,
           abortController,
+          tools,
+          middleware:
+            tools &&
+            (provider.kind === "gemini-interactions"
+              ? [
+                  {
+                    onConfig(context, config) {
+                      if (context.phase === "beforeModel" && interactionId)
+                        return {
+                          modelOptions: {
+                            ...config.modelOptions,
+                            previous_interaction_id: interactionId,
+                          },
+                        };
+                    },
+                  },
+                ]
+              : nativeDeepSeek
+                ? [deepSeekToolReplay]
+                : undefined),
         })) {
           processor.processChunk(chunk);
           if (

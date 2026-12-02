@@ -66,32 +66,64 @@ export function ChatView(props: { conversation: Conversation }) {
                     <div class="flex min-w-0 flex-col gap-3">
                       <For
                         each={message().parts.filter(
-                          (part) => part.type === "text" || part.type === "thinking",
+                          (part) =>
+                            part.type === "text" ||
+                            part.type === "thinking" ||
+                            (part.type === "tool-call" &&
+                              (part.name === "search" || part.name === "fetch")),
                         )}
                         keyed={false}
                       >
-                        {(part) => (
-                          <Show
-                            when={part().type === "thinking"}
-                            fallback={<Markdown text={part().content} />}
-                          >
-                            <Collapsible>
-                              <CollapsibleTrigger class="text-fg-muted hover:text-fg h-7 min-h-0 w-fit gap-1 rounded-md border-0 bg-transparent px-0 text-xs font-medium shadow-none transition-colors">
-                                {snapshot().isLoading &&
-                                index === snapshot().messages.length - 1 &&
-                                message().parts.at(-1) === part()
-                                  ? m.thinking()
-                                  : m.thoughts()}
-                              </CollapsibleTrigger>
-                              <CollapsiblePanel class={collapsiblePanel}>
-                                <Markdown
-                                  text={part().content}
-                                  class="text-fg-muted border-line border-s-2 ps-3 text-[0.8125rem]"
-                                />
-                              </CollapsiblePanel>
-                            </Collapsible>
-                          </Show>
-                        )}
+                        {(part) => {
+                          const content = () => {
+                            const value = part();
+                            if (value.type === "text" || value.type === "thinking")
+                              return value.content;
+                            return "";
+                          };
+                          const webTool = () => {
+                            const value = part();
+                            if (value.type === "tool-call") return value;
+                          };
+                          return (
+                            <Switch>
+                              <Match when={webTool()}>
+                                {(call) => (
+                                  <p class="text-fg-muted text-xs" role="status">
+                                    {call().name === "search"
+                                      ? m.web_tool_search()
+                                      : m.web_tool_fetch()}
+                                    {call().state === "error"
+                                      ? ` · ${m.web_tool_failed()}`
+                                      : call().state !== "complete" && snapshot().isLoading
+                                        ? ` · ${m.web_tool_running()}`
+                                        : ""}
+                                  </p>
+                                )}
+                              </Match>
+                              <Match when={part().type === "text"}>
+                                <Markdown text={content()} />
+                              </Match>
+                              <Match when={part().type === "thinking"}>
+                                <Collapsible>
+                                  <CollapsibleTrigger class="text-fg-muted hover:text-fg h-7 min-h-0 w-fit gap-1 rounded-md border-0 bg-transparent px-0 text-xs font-medium shadow-none transition-colors">
+                                    {snapshot().isLoading &&
+                                    index === snapshot().messages.length - 1 &&
+                                    message().parts.at(-1) === part()
+                                      ? m.thinking()
+                                      : m.thoughts()}
+                                  </CollapsibleTrigger>
+                                  <CollapsiblePanel class={collapsiblePanel}>
+                                    <Markdown
+                                      text={content()}
+                                      class="text-fg-muted border-line border-s-2 ps-3 text-[0.8125rem]"
+                                    />
+                                  </CollapsiblePanel>
+                                </Collapsible>
+                              </Match>
+                            </Switch>
+                          );
+                        }}
                       </For>
                     </div>
                   </Match>

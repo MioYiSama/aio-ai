@@ -1,3 +1,4 @@
+import type { ProviderKind } from "@aio-ai/backend/shared";
 import { dynamic } from "@solidjs/web";
 import {
   Select,
@@ -31,6 +32,18 @@ function modelBrandIcon(name: string) {
   if (/\b(?:openai|gpt)\b/i.test(name)) return OpenAIIcon;
 }
 
+function ModelBadge(props: { name: string; kind: ProviderKind }) {
+  const Icon = dynamic(() => modelBrandIcon(props.name) ?? providerKinds[props.kind].icon);
+  return (
+    <span
+      aria-hidden="true"
+      class="border-line bg-surface grid size-5 shrink-0 place-items-center rounded-full border"
+    >
+      <Icon class="size-3.5" />
+    </span>
+  );
+}
+
 export function ModelSelect(props: {
   value: string | null;
   onValueChange: (id: string | null) => void;
@@ -41,18 +54,21 @@ export function ModelSelect(props: {
   class?: string;
 }) {
   const providers = useProviders();
-  // Provide labels without mounting a hidden list, which can miss popup positioning in ui-sdk.
-  const itemToLabel = createMemo(() => {
+  const findModel = createMemo(() => {
     const groups = providers.data;
-    const noneLabel = props.noneLabel;
     return (id: string) => {
-      if (id === noneValue) return noneLabel ?? "";
       for (const group of groups) {
         const model = group.models.find((model) => model.id === id);
-        if (model) return model.name;
+        if (model) return { model, kind: group.kind };
       }
-      return "";
     };
+  });
+
+  // Provide labels without mounting a hidden list, which can miss popup positioning in ui-sdk.
+  const itemToLabel = createMemo(() => {
+    const lookup = findModel();
+    const noneLabel = props.noneLabel;
+    return (id: string) => (id === noneValue ? (noneLabel ?? "") : (lookup(id)?.model.name ?? ""));
   });
 
   return (
@@ -69,7 +85,12 @@ export function ModelSelect(props: {
           {(label) => <SelectLabel class="sr-only">{label()}</SelectLabel>}
         </Show>
         <SelectTrigger class={props.class}>
-          <SelectValue class="truncate" />
+          <span class="flex min-w-0 items-center gap-1.5">
+            <Show when={props.value === null ? undefined : findModel()(props.value)}>
+              {(selected) => <ModelBadge name={selected().model.name} kind={selected().kind} />}
+            </Show>
+            <SelectValue class="truncate" />
+          </span>
         </SelectTrigger>
         <SelectContent
           side={props.side}
@@ -95,21 +116,14 @@ export function ModelSelect(props: {
                     </span>
                   </SelectGroupLabel>
                   <For each={provider.models}>
-                    {(model) => {
-                      const ModelIcon = dynamic(
-                        () => modelBrandIcon(model.name) ?? providerKinds[provider.kind].icon,
-                      );
-                      return (
-                        <SelectItem value={model.id} label={model.name} class={rowClass}>
-                          <span class="border-line bg-surface grid size-5 shrink-0 place-items-center rounded-full border">
-                            <ModelIcon class="size-3.5" />
-                          </span>
-                          <span class="truncate" title={model.name}>
-                            {model.name}
-                          </span>
-                        </SelectItem>
-                      );
-                    }}
+                    {(model) => (
+                      <SelectItem value={model.id} label={model.name} class={rowClass}>
+                        <ModelBadge name={model.name} kind={provider.kind} />
+                        <span class="truncate" title={model.name}>
+                          {model.name}
+                        </span>
+                      </SelectItem>
+                    )}
                   </For>
                 </SelectGroup>
               );

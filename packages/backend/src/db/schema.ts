@@ -34,6 +34,7 @@ export const models = sqliteTable(
 export const settings = sqliteTable("settings", {
   id: integer().primaryKey(),
   smallModelId: text("small_model_id").references(() => models.id, { onDelete: "set null" }),
+  deepseekWebApiKey: blob("deepseek_web_api_key", { mode: "buffer" }),
 });
 export const projects = sqliteTable("projects", {
   id: id(),
