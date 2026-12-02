@@ -29,8 +29,8 @@ void app.whenReady().then(() => {
   const backend = createBackend({
     databasePath: path.join(dirs.data, "aio-ai.db"),
     secrets: {
-      encrypt: (plain) => safeStorage.encryptString(plain),
-      decrypt: (cipher) => safeStorage.decryptString(Buffer.from(cipher)),
+      encrypt: (plain) => safeStorage.encryptStringAsync(plain),
+      decrypt: async (cipher) => (await safeStorage.decryptStringAsync(cipher)).result,
     },
   });
 

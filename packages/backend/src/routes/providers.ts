@@ -52,12 +52,12 @@ export default {
   }),
   create: base
     .input(type<ProviderInput & { apiKey: string }>())
-    .handler(({ input, context: { db, secrets } }) => {
+    .handler(async ({ input, context: { db, secrets } }) => {
       const row = db
         .insert(providers)
         .values({
           ...validate(input),
-          apiKey: input.apiKey ? Buffer.from(secrets.encrypt(input.apiKey)) : null,
+          apiKey: input.apiKey ? await secrets.encrypt(input.apiKey) : null,
         })
         .returning()
         .get();
@@ -65,7 +65,7 @@ export default {
     }),
   update: base
     .input(type<ProviderInput & { id: string; apiKey?: string }>())
-    .handler(({ input, context: { db, secrets } }) => {
+    .handler(async ({ input, context: { db, secrets } }) => {
       if (!db.select().from(providers).where(eq(providers.id, input.id)).get())
         throw new ORPCError("NOT_FOUND", { message: "Provider not found" });
       const row = db
@@ -74,7 +74,7 @@ export default {
           ...validate(input),
           ...(input.apiKey === undefined
             ? {}
-            : { apiKey: input.apiKey ? Buffer.from(secrets.encrypt(input.apiKey)) : null }),
+            : { apiKey: input.apiKey ? await secrets.encrypt(input.apiKey) : null }),
         })
         .where(eq(providers.id, input.id))
         .returning()

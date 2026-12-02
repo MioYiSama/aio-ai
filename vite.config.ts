@@ -14,6 +14,7 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     jsPlugins: ["@aio-ai/oxlint-plugin-tailwindcss"],
     rules: {
+      "typescript/no-deprecated": "error",
       "tailwindcss/css-conflict": "error",
       "tailwindcss/invalid-apply": "error",
       "tailwindcss/invalid-config-path": "error",

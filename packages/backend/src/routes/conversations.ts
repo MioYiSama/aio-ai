@@ -90,8 +90,11 @@ export default {
           },
         ],
       };
+      const options = await createChatOptions(loadTarget(db, smallModelId), secrets, null, [
+        prompt,
+      ]);
       const { text } = await chat({
-        ...createChatOptions(loadTarget(db, smallModelId), secrets, null, [prompt]),
+        ...options,
         systemPrompts: [
           "Write a short title for this conversation, in the language the user wrote in. At most 8 words, or 16 characters for Chinese or Japanese. No quotes and no trailing punctuation. Reply with the title only.",
         ],

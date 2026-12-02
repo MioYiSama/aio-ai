@@ -42,7 +42,7 @@ export default {
       processor.prepareAssistantMessage();
       let interactionId: string | undefined;
       try {
-        const options = createChatOptions(target, secrets, conversation.reasoningEffort, all);
+        const options = await createChatOptions(target, secrets, conversation.reasoningEffort, all);
         for await (const chunk of chat({
           ...options,
           threadId: conversation.id,

@@ -26,19 +26,19 @@ export function loadTarget(db: Database, modelId: string): ChatTarget {
   if (!row) throw new ORPCError("NOT_FOUND", { message: "Model not found" });
   return row;
 }
-export function createChatOptions(
+export async function createChatOptions(
   target: ChatTarget,
   secrets: Secrets,
   effort: ReasoningEffort | null,
   messages: UIMessage[],
-): {
+): Promise<{
   adapter: AnyTextAdapter;
   messages: UIMessage[];
   reasoning?: ReasoningLevel;
   modelOptions?: Record<string, unknown>;
-} {
+}> {
   const { provider, model } = target;
-  const apiKey = provider.apiKey ? secrets.decrypt(provider.apiKey) : "";
+  const apiKey = provider.apiKey ? await secrets.decrypt(provider.apiKey) : "";
   const baseURL = provider.baseUrl ?? undefined;
   const catalog: readonly string[] = provider.kind.startsWith("openai")
     ? OPENAI_CHAT_MODELS
