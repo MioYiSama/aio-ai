@@ -1,16 +1,16 @@
-import { ORPCError, os, type } from "@orpc/server";
+import { ORPCError, type } from "@orpc/server";
+import { asc } from "drizzle-orm";
 
-import { projects, type Project } from "../db";
+import { base } from "../context";
+import { projects } from "../db/schema";
 
 export default {
-  list: os.handler((): Project[] => [...projects.values()]),
-
-  create: os.input(type<{ name: string }>()).handler(({ input }) => {
+  list: base.handler(({ context }) =>
+    context.db.select().from(projects).orderBy(asc(projects.createdAt)).all(),
+  ),
+  create: base.input(type<{ name: string }>()).handler(({ input, context }) => {
     const name = input.name.trim();
     if (!name) throw new ORPCError("BAD_REQUEST", { message: "Project name is empty" });
-
-    const project: Project = { id: crypto.randomUUID(), name, createdAt: new Date() };
-    projects.set(project.id, project);
-    return project;
+    return context.db.insert(projects).values({ name }).returning().get();
   }),
 };

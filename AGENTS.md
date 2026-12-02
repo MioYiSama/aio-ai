@@ -19,6 +19,7 @@
 - Use the `humanizer-zh` skill for UI text.
 - Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
 - Use Lucide (`lucide-static`) & LobeHub icons (`@lobehub/icons-static-svg`). (See `packages/frontend/src/components/icons.tsx`)
+- Handle every element that many overflow and design its appearance and behavior.
 
 ## Solid 2
 

@@ -1,8 +1,15 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { handler } from "@aio-ai/backend";
-import { app, BrowserWindow, ipcMain, nativeTheme, net, protocol } from "electron";
+import { createBackend } from "@aio-ai/backend";
+import { app, BrowserWindow, ipcMain, nativeTheme, net, protocol, safeStorage } from "electron";
+
+import { appDirs } from "./dirs";
+
+// Must run before `ready`: Chromium reads these paths during startup.
+const dirs = appDirs("aio-ai");
+app.setPath("userData", dirs.config);
+app.setPath("sessionData", dirs.cache);
 
 protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -19,9 +26,17 @@ void app.whenReady().then(() => {
     return net.fetch(pathToFileURL(target).href);
   });
 
+  const backend = createBackend({
+    databasePath: path.join(dirs.data, "aio-ai.db"),
+    secrets: {
+      encrypt: (plain) => safeStorage.encryptString(plain),
+      decrypt: (cipher) => safeStorage.decryptString(Buffer.from(cipher)),
+    },
+  });
+
   ipcMain.on("start-orpc-server", (event) => {
     const [port] = event.ports;
-    handler.upgrade(port);
+    backend.upgrade(port);
     port.start();
   });
 

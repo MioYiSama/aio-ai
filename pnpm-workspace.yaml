@@ -19,12 +19,17 @@ catalog:
   "@tanstack/ai-client": ^1.4.0
   "@tanstack/ai-gemini": ^1.3.1
   "@tanstack/ai-openai": ^1.2.1
+  "@tanstack/highlight": ^1.2.12
+  "@tanstack/markdown": ^1.2.1
   "@tanstack/router-plugin": ^1.170.0
+  "@tanstack/solid-hotkeys": ^0.28.5
   "@tanstack/solid-query": 6.0.0-rc.6
   "@tanstack/solid-router": 2.0.0-rc.12
   "@types/node": ^26.6.11
   "@ui-sdk/core": 0.1.0-beta.23
   "@ui-sdk/solid": 0.1.0-beta.23
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
   electron-builder: 27.0.0-alpha.15
   electron: ^45.5.0
   lucide-static: ^1.85.0
@@ -48,6 +53,7 @@ permissions:
   "@tanstack/router-plugin": { skills: true }
   "@tanstack/solid-router": { skills: true }
   "@ui-sdk/core": { skills: true }
+  drizzle-kit: { skills: true }
   protobufjs: { build: true }
   solid-js: { skills: true }
 

@@ -24,7 +24,6 @@
   --color-accent: light-dark(oklch(0.535 0.18 34), oklch(0.685 0.206 34));
   --color-accent-fg: light-dark(oklch(1 0 0), oklch(0.205 0.01 268));
   --color-accent-soft: light-dark(oklch(0.945 0.027 42), oklch(0.3 0.07 34));
-  --color-ring: light-dark(oklch(0.63 0.16 36), oklch(0.56 0.17 34));
 
   --color-danger: light-dark(oklch(0.52 0.19 20), oklch(0.68 0.18 14));
   --color-danger-soft: light-dark(oklch(0.93 0.035 20), oklch(0.29 0.065 14));
@@ -54,7 +53,8 @@
   --ui-primary: var(--color-accent);
   --ui-primary-foreground: var(--color-accent-fg);
   --ui-destructive: var(--color-danger);
-  --ui-ring: var(--color-ring);
+  /* No focus rings: a focused field shows it in its border colour instead. */
+  --ui-ring: transparent;
   --ui-ring-border: var(--color-accent);
   --ui-overlay: var(--color-overlay);
   --ui-shadow:
@@ -68,6 +68,59 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+/* A scroller fades its content out at each edge that has more to scroll to. Scroll-driven animations
+   grow the fades over the first and last --scroll-fade of travel; a box that doesn't scroll has an
+   inactive timeline, so both stay 0. The second mask layer keeps the scrollbar's strip unfaded. */
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-start {
+  to {
+    --scroll-fade-start: var(--scroll-fade);
+  }
+}
+
+@keyframes scroll-fade-end {
+  from {
+    --scroll-fade-end: var(--scroll-fade);
+  }
+}
+
+@utility scroll-fade-y {
+  --scroll-fade: 1.5rem;
+  mask-image:
+    linear-gradient(
+      transparent,
+      #000 var(--scroll-fade-start),
+      #000 calc(100% - var(--scroll-fade-end)),
+      transparent
+    ),
+    linear-gradient(#000, #000);
+  mask-size:
+    100% 100%,
+    0.75rem 100%;
+  mask-position:
+    0 0,
+    100% 0;
+  mask-repeat: no-repeat;
+  animation:
+    scroll-fade-start linear both,
+    scroll-fade-end linear both;
+  animation-timeline: scroll(self);
+  animation-range:
+    0 var(--scroll-fade),
+    calc(100% - var(--scroll-fade)) 100%;
 }
 
 /* Only while the theme switches, so hover and press states keep their own timing. A view transition
@@ -88,6 +141,233 @@
   :where(button[data-slot], [data-slot][role="menuitem"], [data-slot][role="option"]) {
     transition-delay: 0s;
   }
+
+  /* The selected tab and the panel under it read as one surface: the tab has no bottom edge, and
+     at its foot a concave fillet on each side bends its side borders into the panel's top border. */
+  .tab-indicator {
+    --fillet: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background-color: var(--color-surface);
+
+    &::before,
+    &::after {
+      --fillet-fill:
+        transparent calc(var(--fillet) - 0.5px), var(--color-line) calc(var(--fillet) + 0.25px),
+        var(--color-line) calc(var(--fillet) + 0.75px),
+        var(--color-surface) calc(var(--fillet) + 1.5px);
+      content: "";
+      position: absolute;
+      bottom: 0;
+      /* One pixel wider than the fillet, so it overlaps the side border it continues. */
+      width: calc(var(--fillet) + 1px);
+      height: calc(var(--fillet) + 1px);
+    }
+
+    &::before {
+      right: 100%;
+      background: radial-gradient(circle at 0 0, var(--fillet-fill));
+    }
+
+    &::after {
+      left: 100%;
+      background: radial-gradient(circle at 100% 0, var(--fillet-fill));
+    }
+  }
+
+  .markdown {
+    /* Inline code sits on this; a container already painted muted sets it to the surface colour. */
+    --markdown-code-bg: var(--color-muted);
+    /* TanStack Highlight token colours, from its GitHub light and dark themes. Untyped text
+       keeps the surrounding colour. */
+    --th-attr: light-dark(#0550ae, #79c0ff);
+    --th-code-inline: light-dark(#953800, #ffa657);
+    --th-command: light-dark(#8250df, #d2a8ff);
+    --th-comment: light-dark(#6e7781, #8b949e);
+    --th-deleted: light-dark(#cf222e, #ff7b72);
+    --th-function: light-dark(#8250df, #d2a8ff);
+    --th-heading: light-dark(#0550ae, #79c0ff);
+    --th-inserted: light-dark(#1a7f37, #7ee787);
+    --th-keyword: light-dark(#cf222e, #ff7b72);
+    --th-link: light-dark(#0969da, #58a6ff);
+    --th-literal: light-dark(#0550ae, #79c0ff);
+    --th-meta: light-dark(#57606a, #8b949e);
+    --th-number: light-dark(#0550ae, #79c0ff);
+    --th-operator: light-dark(#8250df, #d2a8ff);
+    --th-property: light-dark(#0550ae, #79c0ff);
+    --th-selector: light-dark(#116329, #7ee787);
+    --th-string: light-dark(#0a7f64, #a5d6ff);
+    --th-tag: light-dark(#116329, #7ee787);
+    --th-type: light-dark(#953800, #ffa657);
+    --th-variable: light-dark(#953800, #ffa657);
+    line-height: 1.7;
+    overflow-wrap: break-word;
+
+    /* Blocks rendered from HTML sit in a `display: contents` wrapper. */
+    & > :first-child,
+    & > .contents:first-child > :first-child {
+      margin-top: 0;
+    }
+    & > :last-child,
+    & > .contents:last-child > :last-child {
+      margin-bottom: 0;
+    }
+    & :where(p, ul, ol, pre, blockquote, table, hr, .code-block) {
+      margin-block: 0.75em;
+    }
+    & :where(h1, h2, h3, h4, h5, h6) {
+      margin-block: 1.25em 0.5em;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    & h1 {
+      font-size: 1.375em;
+    }
+    & h2 {
+      font-size: 1.25em;
+    }
+    & h3 {
+      font-size: 1.125em;
+    }
+    & ul {
+      list-style: disc;
+      padding-inline-start: 1.5em;
+    }
+    & ol {
+      list-style: decimal;
+      padding-inline-start: 1.5em;
+    }
+    & li + li {
+      margin-top: 0.25em;
+    }
+    & :where(li > ul, li > ol) {
+      margin-block: 0.25em;
+    }
+    & a {
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    & code {
+      border-radius: 0.25rem;
+      background-color: var(--markdown-code-bg);
+      padding: 0.1em 0.35em;
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+    & .code-block pre {
+      margin: 0;
+      overflow-x: auto;
+      padding-block: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+    & .code-block code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+    & .code-block .th-line {
+      display: inline-block;
+      min-width: 100%;
+      padding-inline: 1rem;
+    }
+    & .code-block .th-line::before {
+      content: attr(data-line);
+      display: inline-block;
+      width: calc(var(--line-digits) * 1ch);
+      margin-inline-end: 1.25rem;
+      color: var(--color-fg-muted);
+      text-align: end;
+      user-select: none;
+    }
+    & .th-attr {
+      color: var(--th-attr);
+    }
+    & .th-code-inline {
+      color: var(--th-code-inline);
+    }
+    & .th-command {
+      color: var(--th-command);
+    }
+    & .th-comment {
+      color: var(--th-comment);
+    }
+    & .th-deleted {
+      color: var(--th-deleted);
+    }
+    & .th-function {
+      color: var(--th-function);
+    }
+    & .th-heading {
+      color: var(--th-heading);
+    }
+    & .th-inserted {
+      color: var(--th-inserted);
+    }
+    & .th-keyword {
+      color: var(--th-keyword);
+    }
+    & .th-link {
+      color: var(--th-link);
+    }
+    & .th-literal {
+      color: var(--th-literal);
+    }
+    & .th-meta {
+      color: var(--th-meta);
+    }
+    & .th-number {
+      color: var(--th-number);
+    }
+    & .th-operator {
+      color: var(--th-operator);
+    }
+    & .th-property {
+      color: var(--th-property);
+    }
+    & .th-selector {
+      color: var(--th-selector);
+    }
+    & .th-string {
+      color: var(--th-string);
+    }
+    & .th-tag {
+      color: var(--th-tag);
+    }
+    & .th-type {
+      color: var(--th-type);
+    }
+    & .th-variable {
+      color: var(--th-variable);
+    }
+    & blockquote {
+      border-inline-start: 3px solid var(--color-line-strong);
+      padding-inline-start: 1em;
+      color: var(--color-fg-muted);
+    }
+    & table {
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+    & :where(th, td) {
+      border: 1px solid var(--color-line);
+      padding: 0.375em 0.75em;
+      text-align: start;
+    }
+    & th {
+      font-weight: 600;
+    }
+    & hr {
+      border-color: var(--color-line);
+    }
+    & img {
+      max-width: 100%;
+    }
+  }
 }
 
 @layer base {
@@ -101,13 +381,22 @@
     }
   }
 
+  * {
+    @apply scrollbar-thumb-line-strong/50 scrollbar-thin scrollbar-track-transparent;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-fg);
   }
 
+  /* Saturated enough to stand apart from the muted fills under inline code and chips. */
   ::selection {
-    background-color: var(--color-accent-soft);
+    background-color: color-mix(in oklab, var(--color-accent) 28%, transparent);
     color: var(--color-fg);
   }
 }

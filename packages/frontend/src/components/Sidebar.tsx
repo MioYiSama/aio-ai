@@ -2,13 +2,6 @@ import type { JSX } from "@solidjs/web";
 import { Link } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
-import {
-  ScrollArea,
-  ScrollAreaContent,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from "@ui-sdk/solid/scroll-area";
 import { createSignal, For, Loading } from "solid-js";
 
 import { m } from "../paraglide/messages.js";
@@ -45,99 +38,85 @@ export function Sidebar(props: { class?: string }) {
         <span class="truncate">{m.marketplace()}</span>
       </Link>
 
-      <ScrollArea class="relative -mx-2 min-h-0 flex-1 rounded-none border-0">
-        <ScrollAreaViewport>
-          <ScrollAreaContent class="space-y-4 px-2 py-0.5">
-            <SidebarSection
-              id="conversations"
-              title={m.conversations()}
-              action={
-                <Button
-                  aria-label={m.new_conversation()}
-                  class={iconButton}
-                  onClick={() => createConversation(null)}
-                >
-                  <PlusIcon class="size-4 shrink-0" />
-                </Button>
-              }
+      <div class="scroll-fade-y -mx-2 min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-0.5">
+        <SidebarSection
+          id="conversations"
+          title={m.conversations()}
+          action={
+            <Button
+              aria-label={m.new_conversation()}
+              class={iconButton}
+              onClick={() => createConversation(null)}
             >
-              <Loading>
-                <ul>
-                  <For
-                    each={conversations.data.filter(
-                      (conversation) => conversation.projectId === null,
-                    )}
-                  >
-                    {(conversation) => (
-                      <li>
-                        <ConversationLink id={conversation.id} title={conversation.title} />
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </Loading>
-            </SidebarSection>
+              <PlusIcon class="size-4 shrink-0" />
+            </Button>
+          }
+        >
+          <Loading>
+            <ul>
+              <For
+                each={conversations.data.filter((conversation) => conversation.projectId === null)}
+              >
+                {(conversation) => (
+                  <li>
+                    <ConversationLink id={conversation.id} title={conversation.title} />
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Loading>
+        </SidebarSection>
 
-            <SidebarSection id="projects" title={m.projects()} action={<NewProjectDialog />}>
-              <Loading>
-                <ul>
-                  <For each={projects.data}>
-                    {(project) => (
-                      <li>
-                        <Collapsible>
-                          <div class="group relative">
-                            <TitleTooltip
-                              title={project.name}
-                              icon={
-                                <>
-                                  <FolderIcon class="text-fg-muted size-4 shrink-0 group-data-open/project:hidden" />
-                                  <FolderOpenIcon class="text-fg-muted hidden size-4 shrink-0 group-data-open/project:block" />
-                                </>
-                              }
-                              render={(tooltipProps) => <CollapsibleTrigger {...tooltipProps} />}
-                              class="group/project text-fg hover:bg-muted h-8 min-h-0 w-full justify-start gap-2 rounded-md px-2 pe-8 font-normal transition-colors"
-                            />
-                            <Button
-                              aria-label={m.new_conversation_in_project({ project: project.name })}
-                              class={`${iconButton} absolute inset-y-0.5 inset-e-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
-                              onClick={() => createConversation(project.id)}
-                            >
-                              <PlusIcon class="size-4 shrink-0" />
-                            </Button>
-                          </div>
-                          <CollapsiblePanel class={collapsiblePanel}>
-                            <ul class="ps-6">
-                              <For
-                                each={conversations.data.filter(
-                                  (conversation) => conversation.projectId === project.id,
-                                )}
-                              >
-                                {(conversation) => (
-                                  <li>
-                                    <ConversationLink
-                                      id={conversation.id}
-                                      title={conversation.title}
-                                    />
-                                  </li>
-                                )}
-                              </For>
-                            </ul>
-                          </CollapsiblePanel>
-                        </Collapsible>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </Loading>
-            </SidebarSection>
-          </ScrollAreaContent>
-        </ScrollAreaViewport>
-        <div class="from-canvas pointer-events-none absolute inset-x-0 top-0 h-[min(1.5rem,var(--scroll-area-overflow-y-start))] bg-linear-to-b to-transparent [--scroll-area-overflow-y-start:inherit]" />
-        <div class="from-canvas pointer-events-none absolute inset-x-0 bottom-0 h-[min(1.5rem,var(--scroll-area-overflow-y-end))] bg-linear-to-t to-transparent [--scroll-area-overflow-y-end:inherit]" />
-        <ScrollAreaScrollbar class="w-2 p-0.5">
-          <ScrollAreaThumb class="bg-line-strong/50" />
-        </ScrollAreaScrollbar>
-      </ScrollArea>
+        <SidebarSection id="projects" title={m.projects()} action={<NewProjectDialog />}>
+          <Loading>
+            <ul>
+              <For each={projects.data}>
+                {(project) => (
+                  <li>
+                    <Collapsible>
+                      <div class="group relative">
+                        <TitleTooltip
+                          title={project.name}
+                          icon={
+                            <>
+                              <FolderIcon class="text-fg-muted size-4 shrink-0 group-data-open/project:hidden" />
+                              <FolderOpenIcon class="text-fg-muted hidden size-4 shrink-0 group-data-open/project:block" />
+                            </>
+                          }
+                          render={(tooltipProps) => <CollapsibleTrigger {...tooltipProps} />}
+                          class="group/project text-fg hover:bg-muted h-8 min-h-0 w-full justify-start gap-2 rounded-md px-2 pe-8 font-normal transition-colors"
+                        />
+                        <Button
+                          aria-label={m.new_conversation_in_project({ project: project.name })}
+                          class={`${iconButton} absolute inset-y-0.5 inset-e-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                          onClick={() => createConversation(project.id)}
+                        >
+                          <PlusIcon class="size-4 shrink-0" />
+                        </Button>
+                      </div>
+                      <CollapsiblePanel class={collapsiblePanel}>
+                        <ul class="ps-6">
+                          <For
+                            each={conversations.data.filter(
+                              (conversation) => conversation.projectId === project.id,
+                            )}
+                          >
+                            {(conversation) => (
+                              <li>
+                                <ConversationLink id={conversation.id} title={conversation.title} />
+                              </li>
+                            )}
+                          </For>
+                        </ul>
+                      </CollapsiblePanel>
+                    </Collapsible>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Loading>
+        </SidebarSection>
+      </div>
 
       <SettingsDialog />
     </aside>

@@ -1,5 +1,6 @@
 # pnpm
 /ai-core
+/drizzle
 /reactivity-diagnostics
 /router-plugin
 /solid-2.0

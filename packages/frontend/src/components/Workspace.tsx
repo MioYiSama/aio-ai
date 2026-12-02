@@ -86,7 +86,10 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
         >
           <PanelLeftOpenIcon class="size-4 shrink-0" />
         </Button>
-        <div ref={(element) => (strip = element)} class="flex min-w-0 flex-1 items-center gap-1">
+        <div
+          ref={(element) => (strip = element)}
+          class="flex min-w-0 flex-1 items-center gap-1 ps-5"
+        >
           <Loading>
             {/* Reads the memo, not a <Show> accessor: when the last hidden tab leaves, the menu still
                 reads the count while it tears down, and a stale accessor read throws. */}
@@ -163,7 +166,9 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
                   </div>
                 )}
               </For>
-              <TabsIndicator class="bg-surface inset-ring-line absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-lg shadow-xs inset-ring transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
+              {/* Reaches down over the panel's top border (a centered h-8 tab in the h-11 header
+                  leaves 6px, plus the 1px border) and flares into it, see .tab-indicator. */}
+              <TabsIndicator class="tab-indicator absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-[calc(var(--active-tab-height)+7px)] w-(--active-tab-width) transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
             </TabsList>
           </Loading>
         </div>
@@ -172,7 +177,7 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
       <main class="border-line bg-surface min-h-0 flex-1 overflow-hidden rounded-xl border shadow-xs">
         {/* No TabsPanel: ui-sdk syncs `value` into its state in an effect, so a panel mounted
             with the tab it belongs to (a new conversation) would show up one flush late. */}
-        <div class="h-full overflow-y-auto">
+        <div class="scroll-fade-y h-full overflow-y-auto">
           <Outlet />
         </div>
       </main>
