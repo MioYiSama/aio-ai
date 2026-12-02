@@ -17,12 +17,14 @@ const maxVisibleTabs = 6;
 const tabMinWidth = 112;
 const tabGap = 4;
 const overflowTriggerWidth = 56;
+const dragMinWidth = 16; // Matches min-w-4 on the drag region after the tabs.
 
 function tabSlots(total: number, width: number | undefined) {
   if (width === undefined) return total;
+  const available = width - dragMinWidth - tabGap;
   const fit = (space: number) => Math.floor((space + tabGap) / (tabMinWidth + tabGap));
-  if (total <= Math.min(maxVisibleTabs, fit(width))) return total;
-  return Math.max(1, Math.min(maxVisibleTabs, fit(width - overflowTriggerWidth - tabGap)));
+  if (total <= Math.min(maxVisibleTabs, fit(available))) return total;
+  return Math.max(1, Math.min(maxVisibleTabs, fit(available - overflowTriggerWidth - tabGap)));
 }
 
 export function Workspace(props: { onExpandSidebar: () => void }) {
@@ -78,17 +80,17 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
     <Tabs value={params().conversationId ?? null} class="flex h-full min-h-0 flex-col">
       {/* The expand button is pinned to the window right over the sidebar's collapse button and
           cross-fades with it, so the toggle never moves; the strip slides over in the padding. */}
-      <header class="flex h-11 shrink-0 items-center pe-(--titlebar-inset-end) [app-region:drag] group-has-data-collapsed/layout:ps-[calc(max(0px,var(--titlebar-inset-start)-0.5rem)+(--spacing(9)))] group-data-toggling/layout:transition-[padding] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out">
+      <header class="flex h-11 shrink-0 items-center pe-(--titlebar-inset-end) group-has-data-collapsed/layout:ps-[calc(var(--titlebar-sidebar-toggle-start)+(--spacing(7)))] group-data-toggling/layout:transition-[padding] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out">
         <Button
           aria-label={m.expand_sidebar()}
-          class={`${iconButton} hover:bg-muted fixed inset-s-[max(--spacing(2),var(--titlebar-inset-start))] top-2 hidden [app-region:no-drag] group-has-data-collapsed/layout:inline-flex group-data-toggling/layout:inline-flex group-data-[toggling=open]/layout:pointer-events-none group-data-[toggling=open]/layout:opacity-0 starting:opacity-0`}
+          class={`${iconButton} hover:bg-muted fixed inset-s-(--titlebar-sidebar-toggle-start) top-2 hidden [app-region:no-drag] group-has-data-collapsed/layout:inline-flex group-data-toggling/layout:inline-flex group-data-[toggling=open]/layout:pointer-events-none group-data-[toggling=open]/layout:opacity-0 starting:opacity-0`}
           onClick={props.onExpandSidebar}
         >
           <PanelLeftOpenIcon class="size-4 shrink-0" />
         </Button>
         <div
           ref={(element) => (strip = element)}
-          class="flex min-w-0 flex-1 items-center gap-1 ps-5"
+          class="flex h-full min-w-0 flex-1 items-center gap-1 ps-5"
         >
           <Loading>
             {/* Reads the memo, not a <Show> accessor: when the last hidden tab leaves, the menu still
@@ -171,6 +173,8 @@ export function Workspace(props: { onExpandSidebar: () => void }) {
               <TabsIndicator class="tab-indicator absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-[calc(var(--active-tab-height)+7px)] w-(--active-tab-width) transition-[left,width] duration-300 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none" />
             </TabsList>
           </Loading>
+          {/* A native drag region can swallow clicks even below a fixed button. */}
+          <div aria-hidden="true" class="h-full min-w-4 flex-1 [app-region:drag]" />
         </div>
       </header>
 

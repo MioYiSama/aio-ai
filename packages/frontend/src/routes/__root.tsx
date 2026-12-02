@@ -11,6 +11,7 @@ import { createSignal } from "solid-js";
 
 import logo from "../../../../assets/logo.svg";
 import { PanelLeftCloseIcon } from "../components/icons";
+import { SettingsDialog } from "../components/SettingsDialog";
 import { Sidebar } from "../components/Sidebar";
 import { iconButton } from "../components/styles";
 import { Workspace } from "../components/Workspace";
@@ -38,6 +39,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <HeadContent />
+      <SettingsDialog />
       <Resizable
         ref={(element) => (group = element)}
         controller={layout}
@@ -68,7 +70,7 @@ function RootComponent() {
           class="p-0 group-data-toggling/layout:transition-[flex-basis,opacity] group-data-toggling/layout:duration-300 group-data-toggling/layout:ease-out data-collapsed:opacity-0"
         >
           <div class="flex h-full min-w-full flex-col group-data-toggling/layout:w-(--sidebar-width)">
-            <div class="flex h-11 shrink-0 items-center ps-[max(--spacing(2),var(--titlebar-inset-start))] pe-2 [app-region:drag]">
+            <div class="flex h-11 shrink-0 items-center ps-(--titlebar-sidebar-toggle-start) pe-2">
               <Button
                 aria-label={m.collapse_sidebar()}
                 class={`${iconButton} hover:bg-muted [app-region:no-drag]`}
@@ -76,6 +78,7 @@ function RootComponent() {
               >
                 <PanelLeftCloseIcon class="size-4 shrink-0" />
               </Button>
+              <div aria-hidden="true" class="ms-1 h-full flex-1 [app-region:drag]" />
             </div>
             <Sidebar class="min-h-0 flex-1" />
           </div>

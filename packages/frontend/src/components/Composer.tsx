@@ -63,6 +63,7 @@ export function Composer(props: {
           value={props.conversation.modelId}
           placeholder={m.select_model()}
           label={m.select_model()}
+          side="top"
           class={`${toolbarButton} h-8 max-w-56`}
           onValueChange={(modelId) =>
             void updateConversation

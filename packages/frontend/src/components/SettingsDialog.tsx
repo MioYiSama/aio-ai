@@ -22,13 +22,7 @@ import { isTheme, setTheme, theme } from "../theme";
 import { SettingsIcon } from "./icons";
 import { ModelSelect } from "./ModelSelect";
 import { ProvidersPanel } from "./ProvidersPanel";
-import {
-  dialogBackdrop,
-  dialogContent,
-  pressable,
-  segmentedIndicator,
-  sidebarButton,
-} from "./styles";
+import { dialogBackdrop, dialogContent, iconButton, pressable, segmentedIndicator } from "./styles";
 
 const settingsTab =
   "text-fg-muted hover:bg-muted hover:text-fg data-selected:bg-muted data-selected:text-fg h-8 justify-start rounded-md border-0 px-3 font-normal transition-colors data-selected:font-medium";
@@ -36,9 +30,11 @@ const settingsTab =
 export function SettingsDialog() {
   return (
     <Dialog>
-      <DialogTrigger class={sidebarButton}>
-        <SettingsIcon class="text-fg-muted size-4 shrink-0" />
-        {m.settings()}
+      <DialogTrigger
+        aria-label={m.settings()}
+        class={`${iconButton} hover:bg-muted fixed inset-s-(--titlebar-controls-start) top-2 z-10 [app-region:no-drag]`}
+      >
+        <SettingsIcon class="size-4 shrink-0" />
       </DialogTrigger>
       <DialogBackdrop class={dialogBackdrop} />
       <DialogContent

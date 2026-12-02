@@ -8,7 +8,6 @@ import { m } from "../paraglide/messages.js";
 import { useConversations, useCreateConversation, useProjects } from "../queries";
 import { ChevronDownIcon, FolderIcon, FolderOpenIcon, PlusIcon, StoreIcon } from "./icons";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { SettingsDialog } from "./SettingsDialog";
 import { collapsiblePanel, iconButton, sidebarButton } from "./styles";
 import { TitleTooltip } from "./TitleTooltip";
 
@@ -117,8 +116,6 @@ export function Sidebar(props: { class?: string }) {
           </Loading>
         </SidebarSection>
       </div>
-
-      <SettingsDialog />
     </aside>
   );
 }
