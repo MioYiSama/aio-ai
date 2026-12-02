@@ -79,6 +79,23 @@ export const TITLEBAR_OVERLAY_COLORS = {
   light: { color: "#F5F2EA", symbolColor: "#15171C" },
 } as const;
 
+/** Usage and timing of one reply so far, stamped on its assistant messages as `metadata.aio.stats`. */
+export interface ReplyStats {
+  /** From the request to the end of the latest model call. */
+  durationMs: number;
+  /** Time spent streaming output, summed over model calls. */
+  generationMs: number;
+  /** Absent while the provider has reported no usage. */
+  usage?: {
+    /** Summed over model calls, like `outputTokens` and `cacheReadTokens`. */
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number;
+    /** Prompt plus output of the latest model call: what the conversation fills now. */
+    contextTokens: number;
+  };
+}
+
 export function extractMessageText(
   message: { parts: readonly { type: string; content?: unknown }[] } | undefined,
   separator = "\n",

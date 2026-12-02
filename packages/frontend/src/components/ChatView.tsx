@@ -1,4 +1,4 @@
-import { extractMessageText } from "@aio-ai/backend/shared";
+import { extractMessageText, type ReplyStats } from "@aio-ai/backend/shared";
 import type { Conversation } from "@aio-ai/backend/types";
 import { useQueryClient } from "@tanstack/solid-query";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
@@ -10,6 +10,7 @@ import { TOOL_NAMES } from "../lib/tool-calls";
 import { m } from "../paraglide/messages.js";
 import { Composer } from "./Composer";
 import { Markdown } from "./Markdown";
+import { ReplyStatsBar } from "./ReplyStatsBar";
 import { collapsiblePanel } from "./styles";
 import { ToolCall } from "./ToolCall";
 
@@ -24,6 +25,18 @@ export function ChatView(props: { conversation: Conversation }) {
     chatClient(props.conversation.id, messages.data, { rpc: rpc(), queryClient }),
   );
   const snapshot = useChatSnapshot(client);
+
+  // Stats of the reply to the newest user message; with tools it spans several assistant
+  // messages, and the newest one that has finished a model call carries the totals so far.
+  const latestTurn = createMemo(() => {
+    const messages = snapshot().messages;
+    const userIndex = messages.findLastIndex((message) => message.role === "user");
+    if (userIndex === -1) return;
+    let stats: ReplyStats | undefined;
+    for (let index = messages.length - 1; index > userIndex && !stats; index--)
+      stats = messages[index]!.metadata?.aio?.stats;
+    return { startedAt: messages[userIndex]!.createdAt, stats };
+  });
 
   let region: HTMLDivElement | undefined;
   let pinned = true;
@@ -154,6 +167,15 @@ export function ChatView(props: { conversation: Conversation }) {
         </Show>
       </div>
       <div class="mx-auto w-full max-w-3xl px-6 pb-6">
+        <Show when={(snapshot().isLoading || latestTurn()?.stats) && latestTurn()}>
+          {(turn) => (
+            <ReplyStatsBar
+              stats={turn().stats}
+              startedAt={turn().startedAt}
+              running={snapshot().isLoading}
+            />
+          )}
+        </Show>
         <Composer
           conversation={props.conversation}
           isLoading={snapshot().isLoading}

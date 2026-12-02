@@ -3,16 +3,20 @@ export { default as DeepSeekIcon } from "@lobehub/icons-static-svg/icons/deepsee
 export { default as GeminiIcon } from "@lobehub/icons-static-svg/icons/gemini-color.svg?solid";
 export { default as OpenAIIcon } from "@lobehub/icons-static-svg/icons/openai.svg?solid";
 export { default as QwenIcon } from "@lobehub/icons-static-svg/icons/qwen-color.svg?solid";
+export { default as ArrowDownIcon } from "lucide-static/icons/arrow-down.svg?solid";
 export { default as ArrowUpIcon } from "lucide-static/icons/arrow-up.svg?solid";
 export { default as BrainIcon } from "lucide-static/icons/brain.svg?solid";
 export { default as CheckIcon } from "lucide-static/icons/check.svg?solid";
 export { default as ChevronDownIcon } from "lucide-static/icons/chevron-down.svg?solid";
 export { default as CloudDownloadIcon } from "lucide-static/icons/cloud-download.svg?solid";
 export { default as CopyIcon } from "lucide-static/icons/copy.svg?solid";
+export { default as DatabaseZapIcon } from "lucide-static/icons/database-zap.svg?solid";
 export { default as EllipsisIcon } from "lucide-static/icons/ellipsis.svg?solid";
 export { default as FolderIcon } from "lucide-static/icons/folder.svg?solid";
 export { default as FolderOpenIcon } from "lucide-static/icons/folder-open.svg?solid";
+export { default as GaugeIcon } from "lucide-static/icons/gauge.svg?solid";
 export { default as GlobeIcon } from "lucide-static/icons/globe.svg?solid";
+export { default as LayersIcon } from "lucide-static/icons/layers.svg?solid";
 export { default as LoaderCircleIcon } from "lucide-static/icons/loader-circle.svg?solid";
 export { default as PanelLeftCloseIcon } from "lucide-static/icons/panel-left-close.svg?solid";
 export { default as PanelLeftOpenIcon } from "lucide-static/icons/panel-left-open.svg?solid";
@@ -24,5 +28,6 @@ export { default as SettingsIcon } from "lucide-static/icons/settings.svg?solid"
 export { default as SquareIcon } from "lucide-static/icons/square.svg?solid";
 export { default as SquareTerminalIcon } from "lucide-static/icons/square-terminal.svg?solid";
 export { default as StoreIcon } from "lucide-static/icons/store.svg?solid";
+export { default as TimerIcon } from "lucide-static/icons/timer.svg?solid";
 export { default as TrashIcon } from "lucide-static/icons/trash-2.svg?solid";
 export { default as XIcon } from "lucide-static/icons/x.svg?solid";

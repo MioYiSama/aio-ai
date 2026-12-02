@@ -42,7 +42,7 @@ export function Composer(props: {
 
   return (
     <form
-      class="bg-surface border-line focus-within:border-line-strong rounded-2xl border shadow-xs transition-colors"
+      class="bg-surface border-line focus-within:border-line-strong relative rounded-2xl border shadow-xs transition-colors"
       onSubmit={(event) => {
         event.preventDefault();
         send();

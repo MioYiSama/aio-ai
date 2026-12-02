@@ -15,6 +15,7 @@ import { createChatOptions, loadTarget } from "../ai";
 import { base } from "../context";
 import { getSettingsRow } from "../db";
 import { conversations, messages, projects, settings } from "../db/schema";
+import { trackReplyStats } from "../reply-stats";
 import { decryptSecret } from "../secrets";
 import { idSchema, nonEmptyText } from "../validation";
 import {
@@ -39,6 +40,7 @@ export default {
     context: { db, secrets },
     signal,
   }) {
+    const startedAt = Date.now();
     const conversation = db
       .select()
       .from(conversations)
@@ -125,6 +127,7 @@ export default {
     let interactionId: string | undefined;
     let completed = false;
     const persisted = new Set(all.map((message) => message.id));
+    const trackStats = trackReplyStats(startedAt);
 
     const persistMessages = (includeInteractionId: boolean) => {
       const pending = processor
@@ -152,6 +155,7 @@ export default {
               metadata: {
                 ...message.metadata,
                 aio: {
+                  ...message.metadata?.aio,
                   providerId: target.provider.id,
                   modelId: target.model.id,
                   ...(includeInteractionId && interactionId ? { interactionId } : {}),
@@ -205,6 +209,10 @@ export default {
               ? [deepSeekToolReplay]
               : undefined,
       })) {
+        const stats = trackStats(chunk, Date.now());
+        // The processor merges RUN_FINISHED metadata into the call's messages, here and in the client.
+        if (stats && chunk.type === "RUN_FINISHED")
+          chunk.metadata = { ...chunk.metadata, aio: { ...chunk.metadata?.aio, stats } };
         processor.processChunk(chunk);
         if (
           chunk.type === "CUSTOM" &&

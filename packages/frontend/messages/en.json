@@ -115,5 +115,12 @@
   "shortcut_none": "None",
   "shortcut_conflict": "Already used by “{name}”",
   "shortcut_invalid": "This key can't be used as a shortcut",
-  "shortcuts_reset_all": "Restore all defaults"
+  "shortcuts_reset_all": "Restore all defaults",
+  "reply_stats": "Reply stats",
+  "stats_input": "Input",
+  "stats_output": "Output",
+  "stats_cache_read": "Cache read",
+  "stats_speed": "Speed",
+  "stats_elapsed": "Time",
+  "stats_context": "Context"
 }

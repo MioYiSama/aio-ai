@@ -115,5 +115,12 @@
   "shortcut_none": "未设置",
   "shortcut_conflict": "已被“{name}”占用",
   "shortcut_invalid": "这个按键不能用作快捷键",
-  "shortcuts_reset_all": "全部恢复默认"
+  "shortcuts_reset_all": "全部恢复默认",
+  "reply_stats": "回复统计",
+  "stats_input": "输入",
+  "stats_output": "输出",
+  "stats_cache_read": "缓存读取",
+  "stats_speed": "速度",
+  "stats_elapsed": "用时",
+  "stats_context": "上下文"
 }
