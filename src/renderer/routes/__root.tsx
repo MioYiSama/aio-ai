@@ -10,13 +10,13 @@ import {
 } from "@ui-sdk/solid/resizable";
 import { createSignal, onCleanup } from "solid-js";
 
-import logo from "../../../assets/logo.svg";
-import { PanelLeftCloseIcon, SettingsIcon } from "../components/icons";
-import { Sidebar } from "../components/Sidebar";
-import { iconButton } from "../components/styles";
-import { Workspace } from "../components/Workspace";
-import type { RPC } from "../lib/rpc";
-import { m } from "../paraglide/messages.js";
+import logo from "#assets/logo.svg";
+import { PanelLeftCloseIcon, SettingsIcon } from "#renderer/components/icons.tsx";
+import { Sidebar } from "#renderer/components/Sidebar.tsx";
+import { iconButton } from "#renderer/components/styles.ts";
+import { Workspace } from "#renderer/components/Workspace.tsx";
+import type { RPC } from "#renderer/lib/rpc/client.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
 export const Route = createRootRouteWithContext<{ rpc: RPC }>()({
   head: () => ({ links: [{ rel: "icon", type: "image/svg+xml", href: logo }] }),

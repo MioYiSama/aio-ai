@@ -24,8 +24,8 @@ import {
 } from "@ui-sdk/solid/menu";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 
-import type { Conversation } from "#main/types";
-
+import type { Conversation } from "#main/types.ts";
+import { readStringArray, writeStorageJson } from "#renderer/lib/prefs/storage.ts";
 import {
   useConversations,
   useCreateConversation,
@@ -33,9 +33,9 @@ import {
   useProjects,
   useRemoveConversation,
   useUpdateConversation,
-} from "../lib/queries";
-import { readStringArray, writeStorageJson } from "../lib/storage";
-import { m } from "../paraglide/messages.js";
+} from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
+
 import {
   ChevronDownIcon,
   EllipsisIcon,

@@ -2,13 +2,13 @@ import { useQueryClient } from "@tanstack/solid-query";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
 import { createEffect, createMemo, For, Match, onCleanup, Show, Switch } from "solid-js";
 
-import { extractMessageText, type ReplyStats } from "#main/shared";
-import type { Conversation } from "#main/types";
+import { extractMessageText, type ReplyStats } from "#main/shared.ts";
+import type { Conversation } from "#main/types.ts";
+import { chatClient, useChatSnapshot } from "#renderer/lib/chat/client.ts";
+import { TOOL_NAMES } from "#renderer/lib/chat/tool-calls.ts";
+import { useMessages, useRPC } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { chatClient, useChatSnapshot } from "../lib/chat";
-import { useMessages, useRPC } from "../lib/queries";
-import { TOOL_NAMES } from "../lib/tool-calls";
-import { m } from "../paraglide/messages.js";
 import { Composer } from "./Composer";
 import { Markdown } from "./Markdown";
 import { ReplyStatsBar } from "./ReplyStatsBar";

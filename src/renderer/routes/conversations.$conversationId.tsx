@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, Show } from "solid-js";
 
-import { ChatView } from "../components/ChatView";
-import { QueryBoundary } from "../components/QueryBoundary";
-import { useConversations } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
+import { ChatView } from "#renderer/components/ChatView.tsx";
+import { QueryBoundary } from "#renderer/components/QueryBoundary.tsx";
+import { useConversations } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
 export const Route = createFileRoute("/conversations/$conversationId")({
   component: RouteComponent,

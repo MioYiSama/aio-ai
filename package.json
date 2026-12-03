@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#main/*": "./src/main/*.ts"
+    "#main/*": "./src/main/*",
+    "#renderer/*": "./src/renderer/*",
+    "#assets/*": "./assets/*"
   },
   "scripts": {
     "dev": "vp dev",

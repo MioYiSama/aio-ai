@@ -86,6 +86,7 @@ electron({
     root: "src/renderer", // default: src/renderer if it has an index.html, else the project root
     plugins: [react()], // plugins applied to the renderer only
   },
+  icon: "assets/icon.png", // PNG icon of unpackaged runs, see `icon` below
 });
 ```
 
@@ -93,14 +94,19 @@ electron({
 
 Main process only.
 
-| Export        | Type                  | dev                                                        | build                                                     |
-| ------------- | --------------------- | ---------------------------------------------------------- | --------------------------------------------------------- |
-| `rendererURL` | `string`              | `http://localhost:5173/`                                   | `file://…/renderer/index.html`                            |
-| `preload`     | `string \| undefined` | absolute path of the preload script built in the cache dir | absolute path of `preload/index.cjs` in the app directory |
+| Export          | Type                       | dev                                                        | build                                                     |
+| --------------- | -------------------------- | ---------------------------------------------------------- | --------------------------------------------------------- |
+| `rendererURL`   | `string`                   | `http://localhost:5173/`                                   | `app://renderer/`                                         |
+| `preload`       | `string \| undefined`      | absolute path of the preload script built in the cache dir | absolute path of `preload/index.cjs` in the app directory |
+| `icon`          | `string \| undefined`      | absolute path of the `icon` option                         | same in `vite preview`, `undefined` in packaged apps      |
+| `isRendererURL` | `(url: string) => boolean` | same scheme and host as `rendererURL`                      | same                                                      |
 
 - Other pages: `new URL("settings.html", rendererURL)` works in dev and build.
 - Without a preload script, `preload` is `undefined`, which `webPreferences.preload` accepts as is.
 - Build paths are computed from `import.meta.url`, so they keep working inside an asar archive.
+- In build, the plugin serves the renderer directory at `app://renderer/`, a standard and secure scheme: root-relative URLs, `fetch` and history routing work as on the dev server. Paths without an extension get `index.html`, paths can't escape the renderer directory.
+- `icon` is for `BrowserWindow`'s `icon`; the plugin also sets it as the macOS Dock icon. Packaged apps carry the icon their packager embeds.
+- `isRendererURL` is for trust checks (IPC senders, `will-navigate`): `URL#origin` is `"null"` for custom schemes, comparing origins would match any opaque URL.
 
 ### Renderer plugins
 
@@ -128,7 +134,7 @@ dist/
   package.json        name, productName, version, … + "main": "main/index.mjs"
   main/index.mjs      ESM, dependencies bundled
   preload/index.cjs   a single CommonJS file, dependencies bundled
-  renderer/           index.html and assets, with base "./"
+  renderer/           index.html and assets, served at app://renderer/
 ```
 
 - Every dependency is bundled except `electron`, Node built-ins and `external` packages: `dist/` needs no `node_modules`.
@@ -167,7 +173,7 @@ The app metadata (`name`, `productName`, `version`, `description`, `author`, …
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | **main**     | Unbundled. Vite's module runner runs in Electron and fetches transformed modules on demand; dependencies are imported natively from `node_modules` | ESM, dependencies bundled                |
 | **preload**  | Bundled (a sandboxed preload script can't load other files), by a watcher using the same config; changes reload the renderer                       | A single CommonJS file                   |
-| **renderer** | Vite dev server + HMR                                                                                                                              | Static files, `base: "./"` for `file://` |
+| **renderer** | Vite dev server + HMR                                                                                                                              | Static files served at `app://renderer/` |
 
 ### dev: an unbundled main process
 
@@ -210,4 +216,5 @@ In dev, the plugin writes an app directory mirroring `dist/` to `node_modules/.v
 - Don't `await app.whenReady()` at the top level of the main entry: Electron waits for the entry to finish before emitting `ready`, both would wait forever. Use `app.whenReady().then(...)`.
 - In dev, `app.getAppPath()` points to `node_modules/.vite/electron/`. Locate files next to your sources with `import.meta.dirname`. Access environment variables using static expressions such as `import.meta.env.DEV`; dynamic access is not supported by Vite's module runner.
 - Electron is only launched when the dev server listens itself, not in middleware mode.
+- In build, the plugin calls `protocol.registerSchemesAsPrivileged` for `app:`. Electron honours a single call: don't call it in the app, and don't use the `app:` scheme for anything else. The `app:` handler is registered on the default session only.
 - `vite preview` stops the app with `kill()` (a production app has no IPC pipe), which is a hard kill on Windows.

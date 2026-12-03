@@ -7,16 +7,16 @@ import {
 } from "@ui-sdk/solid/segmented-control";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/solid/tabs";
 
-import { ModelSelect } from "../components/ModelSelect";
-import { ProvidersPanel } from "../components/ProvidersPanel";
-import { QueryBoundary } from "../components/QueryBoundary";
-import { ShortcutsPanel } from "../components/ShortcutsPanel";
-import { segmentedIndicator } from "../components/styles";
-import { WebServicePanel } from "../components/WebServicePanel";
-import { useSettings, useUpdateSettings } from "../lib/queries";
-import { isTheme, setTheme, theme } from "../lib/theme";
-import { m } from "../paraglide/messages.js";
-import { getLocale, isLocale, setLocale } from "../paraglide/runtime.js";
+import { ModelSelect } from "#renderer/components/ModelSelect.tsx";
+import { ProvidersPanel } from "#renderer/components/ProvidersPanel.tsx";
+import { QueryBoundary } from "#renderer/components/QueryBoundary.tsx";
+import { ShortcutsPanel } from "#renderer/components/ShortcutsPanel.tsx";
+import { segmentedIndicator } from "#renderer/components/styles.ts";
+import { WebServicePanel } from "#renderer/components/WebServicePanel.tsx";
+import { isTheme, setTheme, theme } from "#renderer/lib/prefs/theme.ts";
+import { useSettings, useUpdateSettings } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
+import { getLocale, isLocale, setLocale } from "#renderer/paraglide/runtime.js";
 
 export const Route = createFileRoute("/settings")({
   component: RouteComponent,

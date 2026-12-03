@@ -7,8 +7,9 @@ import {
   ensureCodeLanguageAssets,
   highlighter,
   resolveLanguageKey,
-} from "../lib/code-languages";
-import { m } from "../paraglide/messages.js";
+} from "#renderer/lib/markdown/languages.ts";
+import { m } from "#renderer/paraglide/messages.js";
+
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "./icons";
 import { collapsiblePanel, iconButton } from "./styles";
 

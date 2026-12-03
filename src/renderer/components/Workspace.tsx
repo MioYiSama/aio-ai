@@ -5,9 +5,10 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/solid/tabs";
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 
-import { useConversations, useCreateConversation } from "../lib/queries";
-import { storedTabIds, storeTabIds, withOpenTab } from "../lib/tabs";
-import { m } from "../paraglide/messages.js";
+import { storedTabIds, storeTabIds, withOpenTab } from "#renderer/lib/prefs/tabs.ts";
+import { useConversations, useCreateConversation } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
+
 import { ChevronDownIcon, PanelLeftOpenIcon, SettingsIcon, XIcon } from "./icons";
 import { QueryBoundary } from "./QueryBoundary";
 import { iconButton, popupContent } from "./styles";

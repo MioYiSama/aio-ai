@@ -8,7 +8,8 @@ import {
 import { Button } from "@ui-sdk/solid/button";
 import { createSignal, For, Show } from "solid-js";
 
-import { m } from "../paraglide/messages.js";
+import { m } from "#renderer/paraglide/messages.js";
+
 import { RotateCcwIcon } from "./icons";
 import { iconButton, pressable } from "./styles";
 

@@ -7,8 +7,9 @@ import {
 } from "@ui-sdk/solid/password-input";
 import { createSignal, Errored, Loading, onCleanup, Show } from "solid-js";
 
-import { useUpdateWebService, useWebService } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
+import { useUpdateWebService, useWebService } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
+
 import { DeepSeekIcon } from "./icons";
 import { pressable } from "./styles";
 

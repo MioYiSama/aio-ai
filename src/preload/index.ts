@@ -1,7 +1,9 @@
-import { contextBridge, ipcRenderer } from "electron";
+import { ipcRenderer } from "electron";
 
-import { IPC_CHANNELS } from "#main/shared";
+import { IPC_CHANNELS } from "#main/shared.ts";
 
+// The preload exposes nothing: it hands the renderer's MessagePort to the main process, and
+// everything else goes through oRPC over it.
 window.addEventListener("message", (event) => {
   if (
     event.source !== window ||
@@ -13,9 +15,4 @@ window.addEventListener("message", (event) => {
   const [port] = event.ports;
   if (!port) return;
   ipcRenderer.postMessage(IPC_CHANNELS.START_ORPC_SERVER, null, [port]);
-});
-
-contextBridge.exposeInMainWorld("electron", {
-  setTheme: (theme: string) => ipcRenderer.send(IPC_CHANNELS.SET_THEME, theme),
-  openExternal: (url: string) => ipcRenderer.send(IPC_CHANNELS.OPEN_EXTERNAL, url),
 });

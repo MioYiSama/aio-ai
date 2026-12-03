@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
-import { m } from "../paraglide/messages.js";
+import { m } from "#renderer/paraglide/messages.js";
 
 export const Route = createFileRoute("/marketplace")({
   component: RouteComponent,

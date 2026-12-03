@@ -25,12 +25,16 @@ import {
 } from "@ui-sdk/solid/select";
 import { createMemo, createSignal, createUniqueId, For, onCleanup, Show } from "solid-js";
 
-import { PROVIDER_KINDS, type ProviderKind } from "#main/shared";
-import type { ProviderView } from "#main/types";
+import { PROVIDER_KINDS, type ProviderKind } from "#main/shared.ts";
+import type { ProviderView } from "#main/types.ts";
+import { providerKinds } from "#renderer/lib/providers.ts";
+import {
+  useCreateProvider,
+  useRemoveProvider,
+  useUpdateProvider,
+} from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { providerKinds } from "../lib/providers";
-import { useCreateProvider, useRemoveProvider, useUpdateProvider } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
 import { CheckIcon } from "./icons";
 import { dialogBackdrop, dialogContent, popupContent, pressable } from "./styles";
 

@@ -1,10 +1,10 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createEffect, createSignal, For, omit } from "solid-js";
 
-import type { ReplyStats } from "#main/shared";
+import type { ReplyStats } from "#main/shared.ts";
+import { m } from "#renderer/paraglide/messages.js";
+import { getLocale } from "#renderer/paraglide/runtime.js";
 
-import { m } from "../paraglide/messages.js";
-import { getLocale } from "../paraglide/runtime.js";
 import {
   ArrowDownIcon,
   ArrowUpIcon,

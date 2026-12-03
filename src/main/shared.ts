@@ -69,14 +69,6 @@ export function isTheme(value: unknown): value is Theme {
 export const IPC_CHANNELS = {
   START_ORPC_SERVER: "start-orpc-server",
   START_ORPC_CLIENT: "start-orpc-client",
-  SET_THEME: "set-theme",
-  OPEN_EXTERNAL: "open-external",
-} as const;
-
-/** Matches `--color-canvas` and `--color-fg` in the frontend's `index.css`. */
-export const TITLEBAR_OVERLAY_COLORS = {
-  dark: { color: "#0D0E12", symbolColor: "#F5F2EA" },
-  light: { color: "#F5F2EA", symbolColor: "#15171C" },
 } as const;
 
 /** Usage and timing of one reply so far, stamped on its assistant messages as `metadata.aio.stats`. */

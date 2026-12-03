@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
 
-import logo from "../../../assets/logo.svg";
-import { PlusIcon } from "../components/icons";
-import { pressable } from "../components/styles";
-import { useCreateConversation } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
+import logo from "#assets/logo.svg";
+import { PlusIcon } from "#renderer/components/icons.tsx";
+import { pressable } from "#renderer/components/styles.ts";
+import { useCreateConversation } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
 export const Route = createFileRoute("/")({
   component: RouteComponent,

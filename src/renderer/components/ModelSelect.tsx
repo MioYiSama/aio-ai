@@ -13,11 +13,11 @@ import {
 } from "@ui-sdk/solid/select";
 import { createMemo, For, Show } from "solid-js";
 
-import type { ProviderKind } from "#main/shared";
+import type { ProviderKind } from "#main/shared.ts";
+import { providerKinds } from "#renderer/lib/providers.ts";
+import { useProviders } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { providerKinds } from "../lib/providers";
-import { useProviders } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
 import { AnthropicIcon, DeepSeekIcon, GeminiIcon, OpenAIIcon, QwenIcon } from "./icons";
 import { QueryBoundary } from "./QueryBoundary";
 import { popupContent } from "./styles";

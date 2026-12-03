@@ -35,10 +35,9 @@ const ignorePatterns = [
 export default defineConfig({
   // The root package is the app; vp would otherwise ask which workspace package to run.
   defaultPackage: ".",
-  // The packaged renderer is served from app://renderer/ with history routing.
-  base: "/",
   plugins: [
     electron({
+      icon: "assets/icon.png",
       renderer: {
         plugins: [
           katexWoff2Only,
@@ -115,6 +114,14 @@ export default defineConfig({
         test: {
           name: "oxlint-plugin-tailwindcss",
           root: "packages/oxlint-plugin-tailwindcss",
+          include: ["src/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
+          name: "vite-plugin-electron",
+          root: "packages/vite-plugin-electron",
           include: ["src/**/*.test.ts"],
           environment: "node",
         },

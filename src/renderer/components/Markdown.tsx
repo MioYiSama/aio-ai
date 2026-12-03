@@ -5,14 +5,15 @@ import { renderBlock, renderInline } from "@tanstack/markdown/html";
 import { parseMarkdown } from "@tanstack/markdown/parser";
 import { createEffect, createMemo, For, Match, Show, Switch } from "solid-js";
 
-import { splitMarkdownSegments } from "../lib/markdown-blocks";
+import { splitMarkdownSegments } from "#renderer/lib/markdown/blocks.ts";
 import {
   hasMathSyntax,
   katexLoaded,
   loadKatex,
   mathExtension,
   preprocessMath,
-} from "../lib/markdown-math";
+} from "#renderer/lib/markdown/math.ts";
+
 import { CodeBlock } from "./CodeBlock";
 
 // Raw HTML in replies stays escaped: never set `allowHtml`.
@@ -37,11 +38,8 @@ function handleMarkdownClick(event: MouseEvent) {
   event.preventDefault();
   const parsed = URL.parse(rawHref, window.location.href);
   if (!parsed || (parsed.protocol !== "http:" && parsed.protocol !== "https:")) return;
-  if (window.electron) {
-    window.electron.openExternal(parsed.href);
-  } else {
-    window.open(parsed.href, "_blank", "noopener,noreferrer");
-  }
+  // The main process denies the new window and opens the URL in the OS browser.
+  window.open(parsed.href, "_blank", "noopener,noreferrer");
 }
 
 // Code fences render as components, wherever lists and quotes nest them; every other block is

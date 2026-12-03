@@ -11,6 +11,8 @@ import path from "node:path";
 export const MAIN_FILE = "main/index.mjs";
 export const PRELOAD_FILE = "preload/index.cjs";
 export const RENDERER_DIR = "renderer";
+/** Where the built renderer is served, see `serveRenderer` in runtime.js. */
+export const RENDERER_URL = "app://renderer/";
 
 /** Sent by the bootstrap when the main entry fails to load during `vite dev`. */
 export const LOAD_FAILED_EVENT = "vite-plugin-electron:load-failed";

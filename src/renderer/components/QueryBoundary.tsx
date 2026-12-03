@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/solid-query";
 import { Button } from "@ui-sdk/solid/button";
 import { Errored, Loading } from "solid-js";
 
-import { m } from "../paraglide/messages.js";
+import { m } from "#renderer/paraglide/messages.js";
+
 import { pressable } from "./styles";
 
 export function QueryBoundary(props: {

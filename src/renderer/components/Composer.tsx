@@ -3,10 +3,10 @@ import { Button } from "@ui-sdk/solid/button";
 import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal, Show } from "solid-js";
 
-import type { Conversation } from "#main/types";
+import type { Conversation } from "#main/types.ts";
+import { useUpdateConversation } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { useUpdateConversation } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
 import { EffortSlider } from "./EffortSlider";
 import { ArrowUpIcon, SquareIcon } from "./icons";
 import { ModelSelect } from "./ModelSelect";

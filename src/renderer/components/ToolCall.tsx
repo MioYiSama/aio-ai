@@ -3,20 +3,21 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid
 import { createEffect, createMemo, For, Match, Show, Switch } from "solid-js";
 
 import {
-  describeCodeLanguage,
-  ensureCodeLanguageAssets,
-  highlighter,
-  resolveLanguageKey,
-} from "../lib/code-languages";
-import {
   countLines,
   fileLanguage,
   isRecord,
   parseReadOutput,
   toolInput,
   toolResult,
-} from "../lib/tool-calls";
-import { m } from "../paraglide/messages.js";
+} from "#renderer/lib/chat/tool-calls.ts";
+import {
+  describeCodeLanguage,
+  ensureCodeLanguageAssets,
+  highlighter,
+  resolveLanguageKey,
+} from "#renderer/lib/markdown/languages.ts";
+import { m } from "#renderer/paraglide/messages.js";
+
 import {
   ChevronDownIcon,
   GlobeIcon,

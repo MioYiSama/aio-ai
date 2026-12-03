@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   createBuilder,
@@ -22,6 +23,7 @@ import {
   PRELOAD_FILE,
   readPackageJson,
   RENDERER_DIR,
+  RENDERER_URL,
   resolveElectron,
   spawnElectron,
 } from "./electron.ts";
@@ -46,6 +48,8 @@ export interface Options {
     /** Plugins applied to the renderer only (Vite's `client` environment). */
     plugins?: PluginOption[];
   };
+  /** PNG icon of unpackaged runs (`vite dev`, `vite preview`), see `icon` in the virtual module. */
+  icon?: string;
 }
 
 interface Layout {
@@ -56,6 +60,7 @@ interface Layout {
   main: { entry: string; external: string[] };
   preload?: { entry: string; external: string[] };
   renderer: { root: string };
+  icon?: string;
 }
 
 const VIRTUAL_ID = "virtual:vite-plugin-electron";
@@ -66,6 +71,8 @@ const ENTRY_EXTENSIONS = [".ts", ".mts", ".js", ".mjs"];
 /** Imports the main process and preload scripts get from the runtime, never bundled. */
 const BUILTINS = [...builtinModules, /^node:/, "electron", /^electron\//, "original-fs"];
 const BOOTSTRAP_URL = new URL("./bootstrap.js", import.meta.url).href;
+/** Imported by the virtual module: run by the module runner in dev, bundled in build. */
+const RUNTIME_PATH = fileURLToPath(new URL("./runtime.js", import.meta.url));
 
 function resolveLayout(options: Options, config: UserConfig): Layout {
   const root = path.resolve(config.root ?? "");
@@ -100,7 +107,38 @@ function resolveLayout(options: Options, config: UserConfig): Layout {
             external: options.preload?.external ?? [],
           },
     renderer: { root: renderer },
+    icon: options.icon && path.resolve(root, options.icon),
   };
+}
+
+/** Code of the virtual module, see types.d.ts. */
+function virtualModule(layout: Layout, dev: { url?: string; appDir?: string } | undefined) {
+  const { preload, icon, outDir } = layout;
+  const lines = [
+    `import { devIcon, rendererMatcher, serveRenderer } from ${JSON.stringify(RUNTIME_PATH)};`,
+  ];
+  if (dev) {
+    lines.push(
+      `export const rendererURL = ${JSON.stringify(dev.url)};`,
+      `export const preload = ${JSON.stringify(preload && path.join(dev.appDir!, PRELOAD_FILE))};`,
+      `export const icon = ${icon ? `devIcon(${JSON.stringify(icon)})` : "undefined"};`,
+    );
+  } else {
+    // Paths relative to the main bundle, wherever the app directory is.
+    const mainDir = path.join(outDir, path.dirname(MAIN_FILE));
+    const fromMain = (file: string) =>
+      `fileURLToPath(new URL(${JSON.stringify(path.relative(mainDir, file).split(path.sep).join("/"))}, import.meta.url))`;
+    lines.push(
+      `import { fileURLToPath } from "node:url";`,
+      `export const rendererURL = ${JSON.stringify(RENDERER_URL)};`,
+      `serveRenderer(rendererURL, ${fromMain(path.join(outDir, RENDERER_DIR))});`,
+      `export const preload = ${preload ? fromMain(path.join(outDir, PRELOAD_FILE)) : "undefined"};`,
+      // The project's icon, for `vite preview`: packaged apps get `undefined`.
+      `export const icon = ${icon ? `devIcon(${fromMain(icon)})` : "undefined"};`,
+    );
+  }
+  lines.push(`export const isRendererURL = rendererMatcher(rendererURL);`);
+  return lines.join("\n") + "\n";
 }
 
 /** A Node-flavoured environment producing a single `index` entry in `outDir`. */
@@ -199,8 +237,6 @@ export default function electron(options: Options = {}): PluginOption[] {
 
       return {
         root: layout.renderer.root,
-        // The renderer is loaded from file:// in production.
-        base: config.base ?? "./",
         envDir: config.envDir === false ? false : path.resolve(layout.root, config.envDir ?? ""),
         builder: {},
         environments,
@@ -223,19 +259,9 @@ export default function electron(options: Options = {}): PluginOption[] {
         if (this.environment.name !== "main") {
           this.error(`"${VIRTUAL_ID}" can only be imported by the main process`);
         }
-        if (this.environment.mode === "dev") {
-          const preload = layout.preload && path.join(devAppDir!, PRELOAD_FILE);
-          return (
-            `export const rendererURL = ${JSON.stringify(devUrl)};\n` +
-            `export const preload = ${JSON.stringify(preload)};\n`
-          );
-        }
-        // Production paths are relative to the main bundle, wherever the app is.
-        return (
-          `export const rendererURL = new URL(${JSON.stringify(`../${RENDERER_DIR}/index.html`)}, import.meta.url).href;\n` +
-          (layout.preload
-            ? `import { fileURLToPath } from "node:url";\nexport const preload = fileURLToPath(new URL(${JSON.stringify(`../${PRELOAD_FILE}`)}, import.meta.url));\n`
-            : "export const preload = undefined;\n")
+        return virtualModule(
+          layout,
+          this.environment.mode === "dev" ? { url: devUrl, appDir: devAppDir } : undefined,
         );
       },
     },

@@ -1,10 +1,9 @@
 import type { ComponentProps } from "@solidjs/web";
 import type { Component } from "solid-js";
 
-import { PROVIDER_DEFAULTS, type ProviderKind, type ReasoningEffort } from "#main/shared";
-
-import { AnthropicIcon, GeminiIcon, OpenAIIcon } from "../components/icons";
-import { m } from "../paraglide/messages.js";
+import { PROVIDER_DEFAULTS, type ProviderKind, type ReasoningEffort } from "#main/shared.ts";
+import { AnthropicIcon, GeminiIcon, OpenAIIcon } from "#renderer/components/icons.tsx";
+import { m } from "#renderer/paraglide/messages.js";
 
 const providerIcons: Record<ProviderKind, Component<ComponentProps<"svg">>> = {
   "openai-chat": OpenAIIcon,

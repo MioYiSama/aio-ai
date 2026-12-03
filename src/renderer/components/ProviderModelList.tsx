@@ -12,10 +12,15 @@ import { Input } from "@ui-sdk/solid/input";
 import { Listbox, ListboxItem, ListboxItemIndicator } from "@ui-sdk/solid/listbox";
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 
-import type { ProviderView } from "#main/types";
+import type { ProviderView } from "#main/types.ts";
+import {
+  useCreateModel,
+  useCreateModels,
+  useRemoteModels,
+  useRemoveModel,
+} from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { useCreateModel, useCreateModels, useRemoteModels, useRemoveModel } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
 import { CloudDownloadIcon, LoaderCircleIcon, TrashIcon } from "./icons";
 import { QueryBoundary } from "./QueryBoundary";
 import { dialogBackdrop, dialogContent, iconButton, pressable } from "./styles";

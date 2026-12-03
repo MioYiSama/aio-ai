@@ -1,7 +1,7 @@
 import type { RouterClient as ServerRouterClient } from "@orpc/server";
 
+import type router from "./api/routes";
 import type { conversations, models, projects, providers } from "./db/schema";
-import type router from "./routes";
 
 export type RouterClient = ServerRouterClient<typeof router>;
 export type Conversation = typeof conversations.$inferSelect;

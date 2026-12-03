@@ -2,11 +2,11 @@ import { dynamic } from "@solidjs/web";
 import { Button } from "@ui-sdk/solid/button";
 import { createMemo, createSignal, For, Show } from "solid-js";
 
-import type { ProviderView } from "#main/types";
+import type { ProviderView } from "#main/types.ts";
+import { providerKinds } from "#renderer/lib/providers.ts";
+import { useProviders } from "#renderer/lib/rpc/queries.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { providerKinds } from "../lib/providers";
-import { useProviders } from "../lib/queries";
-import { m } from "../paraglide/messages.js";
 import { PlusIcon } from "./icons";
 import { ProviderForm } from "./ProviderForm";
 import { ProviderModelList } from "./ProviderModelList";

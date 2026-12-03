@@ -9,7 +9,8 @@
       "@aio-ai/vite-plugin-electron/types"
     ],
     "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web"
+    "jsxImportSource": "@solidjs/web",
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "*.ts"]
 }

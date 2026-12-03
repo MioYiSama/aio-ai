@@ -8,10 +8,10 @@ import {
 } from "@ui-sdk/solid/slider";
 import { createSignal, For, onCleanup } from "solid-js";
 
-import { DEFAULT_REASONING_EFFORT, REASONING_EFFORTS, type ReasoningEffort } from "#main/shared";
+import { DEFAULT_REASONING_EFFORT, REASONING_EFFORTS, type ReasoningEffort } from "#main/shared.ts";
+import { effortLabel } from "#renderer/lib/providers.ts";
+import { m } from "#renderer/paraglide/messages.js";
 
-import { effortLabel } from "../lib/providers";
-import { m } from "../paraglide/messages.js";
 import { BrainIcon } from "./icons";
 import { popupContent } from "./styles";
 

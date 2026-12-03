@@ -1,7 +1,7 @@
 import type { UIMessage } from "@tanstack/ai";
 import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import type { ProviderKind, ReasoningEffort } from "../shared";
+import type { ProviderKind, ReasoningEffort } from "#main/shared.ts";
 
 const id = () =>
   text()
