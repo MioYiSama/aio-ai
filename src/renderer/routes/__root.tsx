@@ -1,4 +1,9 @@
-import { createFormatForAria, createHotkey, useAppHotkeys } from "@tanstack/solid-hotkeys";
+import {
+  createFormatForAria,
+  createHotkey,
+  HotkeysProvider,
+  useAppHotkeys,
+} from "@tanstack/solid-hotkeys";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { HeadContent, Link, createRootRouteWithContext } from "@tanstack/solid-router";
 import { Button } from "@ui-sdk/solid/button";
@@ -15,6 +20,11 @@ import { PanelLeftCloseIcon, SettingsIcon } from "#renderer/components/icons.tsx
 import { Sidebar } from "#renderer/components/Sidebar.tsx";
 import { iconButton } from "#renderer/components/styles.ts";
 import { Workspace } from "#renderer/components/Workspace.tsx";
+import {
+  appHotkeys,
+  storeCustomHotkeys,
+  storedCustomHotkeys,
+} from "#renderer/lib/prefs/hotkeys.ts";
 import type { RPC } from "#renderer/lib/rpc/client.ts";
 import { m } from "#renderer/paraglide/messages.js";
 
@@ -29,6 +39,23 @@ export const Route = createRootRouteWithContext<{ rpc: RPC }>()({
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
 
 function RootComponent() {
+  // Read once: afterwards the provider holds them, and saves each change.
+  const customHotkeys = storedCustomHotkeys();
+  return (
+    <HotkeysProvider
+      appHotkeys={appHotkeys}
+      customHotkeys={customHotkeys}
+      onCustomHotkeysChange={storeCustomHotkeys}
+    >
+      <QueryClientProvider client={queryClient}>
+        <HeadContent />
+        <Layout />
+      </QueryClientProvider>
+    </HotkeysProvider>
+  );
+}
+
+function Layout() {
   const layout = createResizableController();
   let group: HTMLDivElement | undefined;
   let sidebar: HTMLDivElement | undefined;
@@ -52,8 +79,7 @@ function RootComponent() {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <HeadContent />
+    <>
       <Link
         to="/settings"
         aria-label={m.settings()}
@@ -127,6 +153,6 @@ function RootComponent() {
           <Workspace onExpandSidebar={() => layout.expand("sidebar")} />
         </ResizablePanel>
       </Resizable>
-    </QueryClientProvider>
+    </>
   );
 }
