@@ -33,7 +33,6 @@ const ignorePatterns = [
 ];
 
 export default defineConfig({
-  // The root package is the app; vp would otherwise ask which workspace package to run.
   defaultPackage: ".",
   plugins: [
     electron({

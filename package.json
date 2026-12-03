@@ -82,6 +82,7 @@
       "zh-CN"
     ],
     "icon": "assets/icon.png",
+    "publish": null,
     "linux": {
       "executableName": "aio-ai",
       "target": "AppImage"
