@@ -193,17 +193,17 @@ catalogs:
       specifier: ^1.107.0
       version: 1.107.0
     '@orpc/client':
-      specifier: 2.0.0-beta.53
-      version: 2.0.0-beta.53
+      specifier: 2.0.0-beta.54
+      version: 2.0.0-beta.54
     '@orpc/server':
-      specifier: 2.0.0-beta.53
-      version: 2.0.0-beta.53
+      specifier: 2.0.0-beta.54
+      version: 2.0.0-beta.54
     '@orpc/tanstack-query':
-      specifier: 2.0.0-beta.53
-      version: 2.0.0-beta.53
+      specifier: 2.0.0-beta.54
+      version: 2.0.0-beta.54
     '@oxlint/plugins':
-      specifier: 1.94.0
-      version: 1.94.0
+      specifier: 1.96.0
+      version: 1.96.0
     '@solidjs/vite-plugin':
       specifier: ^3.0.1
       version: 3.0.1
@@ -265,8 +265,8 @@ catalogs:
       specifier: 1.0.0-rc.6
       version: 1.0.0-rc.6
     electron:
-      specifier: ^45.5.0
-      version: 45.5.0
+      specifier: ^45.6.0
+      version: 45.6.0
     electron-builder:
       specifier: 27.0.0-alpha.15
       version: 27.0.0-alpha.15
@@ -274,8 +274,8 @@ catalogs:
       specifier: ^0.19.1
       version: 0.19.1
     lucide-static:
-      specifier: ^1.85.0
-      version: 1.85.0
+      specifier: ^1.86.0
+      version: 1.86.0
     solid-js:
       specifier: ^2.0.4
       version: 2.0.4
@@ -315,13 +315,13 @@ importers:
         version: 1.107.0
       '@orpc/client':
         specifier: 'catalog:'
-        version: 2.0.0-beta.53
+        version: 2.0.0-beta.54
       '@orpc/server':
         specifier: 'catalog:'
-        version: 2.0.0-beta.53
+        version: 2.0.0-beta.54
       '@orpc/tanstack-query':
         specifier: 'catalog:'
-        version: 2.0.0-beta.53(@tanstack/query-core@5.107.1)
+        version: 2.0.0-beta.54(@tanstack/query-core@5.107.1)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.4(solid-js@2.0.4)
@@ -369,7 +369,7 @@ importers:
         version: 0.19.1
       lucide-static:
         specifier: 'catalog:'
-        version: 1.85.0
+        version: 1.86.0
       solid-js:
         specifier: 'catalog:'
         version: 2.0.4
@@ -412,7 +412,7 @@ importers:
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.5.0)(zod@4.6.7))
       electron:
         specifier: 'catalog:'
-        version: 45.5.0(supports-color@7.2.0)
+        version: 45.6.0(supports-color@7.2.0)
       electron-builder:
         specifier: 'catalog:'
         version: 27.0.0-alpha.15(electron-builder-squirrel-windows@27.0.0-alpha.15)(supports-color@7.2.0)
@@ -430,7 +430,7 @@ importers:
     dependencies:
       '@oxlint/plugins':
         specifier: 'catalog:'
-        version: 1.94.0
+        version: 1.96.0
       '@tailwindcss/language-server':
         specifier: 'catalog:'
         version: 0.16.0
@@ -465,7 +465,7 @@ importers:
         version: 24.19.4
       electron:
         specifier: 'catalog:'
-        version: 45.5.0(supports-color@7.2.0)
+        version: 45.6.0(supports-color@7.2.0)
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@24.19.4)(jiti@2.7.0)'
@@ -837,30 +837,30 @@ packages:
   '@nothing-but/utils@0.17.0':
     resolution: {integrity: sha512-TuCHcHLOqDL0SnaAxACfuRHBNRgNJcNn9X0GiH5H3YSDBVquCr3qEIG3FOQAuMyZCbu9w8nk2CHhOsn7IvhIwQ==}
 
-  '@openapi-spec/downgrader@0.8.0':
-    resolution: {integrity: sha512-QPVfSwd1LkhWrstgJbloRzoaiwyVMw6VwcCyV+ObxFBf8L3MDuPR3vvS0lfcn7r6cYrxsW9PDUh4bD6E9UFHhQ==}
+  '@openapi-spec/downgrader@0.11.0':
+    resolution: {integrity: sha512-ISqeVO+KNbZdWsSslSUygs6NHCgc0BzJsaOpKdjZpW6q2FmXmcQrxtLBVBp0kwowkXPq5TEG0P/ppLkgGoDxdA==}
 
-  '@openapi-spec/router@0.8.0':
-    resolution: {integrity: sha512-sNWnn2Nfu44Jym2nUCfRb4o/kUaoJvW/hQa2i/aPzxt7a3H2Uyy/U0GSOaKy2WFfvCWIiBYDTuqZc0i9TcdIOA==}
+  '@openapi-spec/router@0.11.0':
+    resolution: {integrity: sha512-l2QWfM3WBBxVtjUGg/no1g8qq3qLI5J8yPCYSUgPY3FNdFdVzohTB2XXALM8m+Qx8AsEX7KVSFM10P5RE1Zuqg==}
 
-  '@openapi-spec/types@0.8.0':
-    resolution: {integrity: sha512-MJGUd1VdG/Ty60uYObP20rnFwrObQOJIGKfBjvSKAgDzTmbKT0gzJabCupwuDu47LbphZWaFtGmZHFYv7B4huQ==}
+  '@openapi-spec/types@0.11.0':
+    resolution: {integrity: sha512-/NoOU7DqPO/SlzCdBQCgEKTEWdzsQ7X+5jpmLokfemTtB2qhg8GeiWj7iHSsrYGgtgc0HjkIzzLJkvM7MKqHtA==}
 
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
 
-  '@orpc/client@2.0.0-beta.53':
-    resolution: {integrity: sha512-JFBjBL/mXJcNPhZ7kxQO3rSIHpUoYL+II5GxfuumWr+tP2MfWQ4UEe0rploz1tu0tkEVqrWFST4O7i7tpVrOsw==}
+  '@orpc/client@2.0.0-beta.54':
+    resolution: {integrity: sha512-SRf5jLlKWhMZZynNk8W4EDHu5g3vyjI3FcOl5ffRHHV39cpbuF63xHHQwssnS6Wcw5n297EcaFKHHIcC4EbpNQ==}
 
-  '@orpc/contract@2.0.0-beta.53':
-    resolution: {integrity: sha512-bmd93OBmOeHY/f8djDLMRazSC9NAKm+1BDb0itDCZz2GEzvZ4o64kAXjgsun7+jmpUNuynsCqhlJWd3Ga6LVOA==}
+  '@orpc/contract@2.0.0-beta.54':
+    resolution: {integrity: sha512-PKYQZk14AcSNhBJ9jD5yHKxDdMptdKrmJV8vap1k3QywzQK+gZKdk159hDLz58IKdklUikM0H+IvprTRHb5p7A==}
 
-  '@orpc/json-schema@2.0.0-beta.53':
-    resolution: {integrity: sha512-sSTPZI9KujHECtqCQoDRTK3/LFtnQs3Lf6pH2oeGBQ4AT2ElF6QPgoO+xuvDZZdPL55p9iNMLjm4vy7nr1mKqg==}
+  '@orpc/json-schema@2.0.0-beta.54':
+    resolution: {integrity: sha512-3gmTblOz48gvPS+d2AXDUEENaWwWNY4asQybHHpV4Lshqo+5yFe7DsyVytJRsB+RPGkcQKnNYiXLsM3OzlLk2A==}
 
-  '@orpc/openapi@2.0.0-beta.53':
-    resolution: {integrity: sha512-jreHQkTedxIjtz6jdT3qpyYT1WBJ3OWb8896zjpVcr9JO8frCdvGADV6ANre6vDFAv3eZbLpGBQw+8jBPn0GmA==}
+  '@orpc/openapi@2.0.0-beta.54':
+    resolution: {integrity: sha512-lkiVqvJh6ljy8HjB72r1u9Zo4qFIyU7h1tDwXiIJUxRGp+kn4dkkhzoU9aIqvu3xub90JtthmQ0kgHyBmisYkQ==}
     peerDependencies:
       '@scalar/api-reference': '>=1.57.2'
       '@types/swagger-ui': '>=5.32.0'
@@ -873,8 +873,8 @@ packages:
       swagger-ui:
         optional: true
 
-  '@orpc/server@2.0.0-beta.53':
-    resolution: {integrity: sha512-CZfbgrAYNvcpbF31iX0D65hB/GClmyYVKV0zKYhUMCnUcSDf/ldpmok1lwor8i3rP0VfLpOkppTDxN5dkcJ2Ag==}
+  '@orpc/server@2.0.0-beta.54':
+    resolution: {integrity: sha512-7tk+0TT4J0zgw4/BWp+9dl/eoegmDnEG77zWziaDsQriM3YeQAwMfXHhKmyZ+8dZaTTDzXPn0gmLE+dcMG/Tow==}
     peerDependencies:
       crossws: '>=0.3.4'
       fastify: '>=5.6.1'
@@ -884,11 +884,11 @@ packages:
       fastify:
         optional: true
 
-  '@orpc/shared@2.0.0-beta.53':
-    resolution: {integrity: sha512-Xyb5sWQnxVA4GysW03fhjM7y3NbfdlDAkfhWnQUp033FZBDOkQA5Zz1QLjz+JCR4RgMwxt0h4UB28qpOLF6FEg==}
+  '@orpc/shared@2.0.0-beta.54':
+    resolution: {integrity: sha512-L8mfbWRFbWEMID8e3XfFcUkK3612VTFWmt0tCuYRsAfMRSxIaTIFiLQZW2gVAodRxnzTgflw6qysiHWM/Rk/VA==}
 
-  '@orpc/tanstack-query@2.0.0-beta.53':
-    resolution: {integrity: sha512-F0+HXG24l5885pDXOKZrjwCjV2ylPI3eTB1Xcq0FrK+KFoLmdMMJhdlRpDy1UzdMLg+SqxPkXbkqpwu2MTtbkA==}
+  '@orpc/tanstack-query@2.0.0-beta.54':
+    resolution: {integrity: sha512-bAOGOKT947i5m3TXVc2L5I6rJPrpDaP/hXY07jMAtOtST+DI2K8mWy3puK+eERJNDbXfexel2N40itJ8GCV4+g==}
     peerDependencies:
       '@tanstack/query-core': '>=5.105.0'
 
@@ -1272,6 +1272,10 @@ packages:
 
   '@oxlint/plugins@1.94.0':
     resolution: {integrity: sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
+  '@oxlint/plugins@1.96.0':
+    resolution: {integrity: sha512-BeFxs0TMVwJgHRbGGRsnTqgCgs3nst0VcCirPJAlxxezvJekrL321ZIpyQ5TwP3QomZtYzeL494gys/kmeM1ZQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@peculiar/asn1-schema@2.11.1':
@@ -2573,8 +2577,8 @@ packages:
   electron-to-chromium@1.5.496:
     resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
 
-  electron@45.5.0:
-    resolution: {integrity: sha512-rBQ0Czu1Qrtrs6Fygq7Qtfcgkhpt79SylMkaFb1AhtXItdxh0Wq3ERQoPfBYECYf+FxptAiXKCZ7p+H/39CWIA==}
+  electron@45.6.0:
+    resolution: {integrity: sha512-VdYIieKa8Ym/xH5PSaxguULWw1UA8MI9/EJO3h7H/JkUMNKAPhHoeEj4E/qEleexDBADoyhLcvpJ/KKdZ0LBBg==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -2955,8 +2959,8 @@ packages:
     resolution: {integrity: sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA==}
     engines: {node: '>=10'}
 
-  lucide-static@1.85.0:
-    resolution: {integrity: sha512-xDHdPDFEPWlgdMyA0molkUwcqZQMo5mTO0TTAMa1gymr3VeGs7LMZjwrsIDwP4yUAqYuImaOyN0t1Ek54+HusQ==}
+  lucide-static@1.86.0:
+    resolution: {integrity: sha512-JYsgWSH7cMVc55/EsKp3RmWBU1zPjnAqWDGnBsNbxD2KlZYb1AwbIuYQSxe3Aqy0R8bYSJlZSXkezKWySE6nVQ==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -4273,62 +4277,62 @@ snapshots:
 
   '@nothing-but/utils@0.17.0': {}
 
-  '@openapi-spec/downgrader@0.8.0':
+  '@openapi-spec/downgrader@0.11.0':
     dependencies:
-      '@openapi-spec/types': 0.8.0
+      '@openapi-spec/types': 0.11.0
 
-  '@openapi-spec/router@0.8.0': {}
+  '@openapi-spec/router@0.11.0': {}
 
-  '@openapi-spec/types@0.8.0': {}
+  '@openapi-spec/types@0.11.0': {}
 
   '@opentelemetry/api@1.10.0': {}
 
-  '@orpc/client@2.0.0-beta.53':
+  '@orpc/client@2.0.0-beta.54':
     dependencies:
-      '@orpc/shared': 2.0.0-beta.53
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-server/core': 0.16.0
       '@standard-server/fetch': 0.16.0
       '@standard-server/peer': 0.16.0
 
-  '@orpc/contract@2.0.0-beta.53':
+  '@orpc/contract@2.0.0-beta.54':
     dependencies:
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/shared': 2.0.0-beta.53
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-schema/spec': 1.1.0
 
-  '@orpc/json-schema@2.0.0-beta.53':
+  '@orpc/json-schema@2.0.0-beta.54':
     dependencies:
-      '@openapi-spec/types': 0.8.0
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/server': 2.0.0-beta.53
-      '@orpc/shared': 2.0.0-beta.53
+      '@openapi-spec/types': 0.11.0
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/server': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-schema/spec': 1.1.0
     transitivePeerDependencies:
       - crossws
       - fastify
 
-  '@orpc/openapi@2.0.0-beta.53':
+  '@orpc/openapi@2.0.0-beta.54':
     dependencies:
-      '@openapi-spec/downgrader': 0.8.0
-      '@openapi-spec/router': 0.8.0
-      '@openapi-spec/types': 0.8.0
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/json-schema': 2.0.0-beta.53
-      '@orpc/server': 2.0.0-beta.53
-      '@orpc/shared': 2.0.0-beta.53
+      '@openapi-spec/downgrader': 0.11.0
+      '@openapi-spec/router': 0.11.0
+      '@openapi-spec/types': 0.11.0
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/json-schema': 2.0.0-beta.54
+      '@orpc/server': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-server/core': 0.16.0
       '@standard-server/fetch': 0.16.0
     transitivePeerDependencies:
       - crossws
       - fastify
 
-  '@orpc/server@2.0.0-beta.53':
+  '@orpc/server@2.0.0-beta.54':
     dependencies:
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/shared': 2.0.0-beta.53
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-server/aws-lambda': 0.16.0
       '@standard-server/core': 0.16.0
       '@standard-server/fastify': 0.16.0
@@ -4337,17 +4341,17 @@ snapshots:
       '@standard-server/peer': 0.16.0
       cookie: 2.0.2
 
-  '@orpc/shared@2.0.0-beta.53':
+  '@orpc/shared@2.0.0-beta.54':
     dependencies:
       '@standard-server/shared': 0.16.0
       type-fest: 5.10.0
 
-  '@orpc/tanstack-query@2.0.0-beta.53(@tanstack/query-core@5.107.1)':
+  '@orpc/tanstack-query@2.0.0-beta.54(@tanstack/query-core@5.107.1)':
     dependencies:
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/openapi': 2.0.0-beta.53
-      '@orpc/shared': 2.0.0-beta.53
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/openapi': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
       '@tanstack/query-core': 5.107.1
     transitivePeerDependencies:
       - '@scalar/api-reference'
@@ -4539,6 +4543,8 @@ snapshots:
     optional: true
 
   '@oxlint/plugins@1.94.0': {}
+
+  '@oxlint/plugins@1.96.0': {}
 
   '@peculiar/asn1-schema@2.11.1':
     dependencies:
@@ -5675,7 +5681,7 @@ snapshots:
 
   electron-to-chromium@1.5.496: {}
 
-  electron@45.5.0(supports-color@7.2.0):
+  electron@45.6.0(supports-color@7.2.0):
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
       '@electron/get': 5.1.0(supports-color@7.2.0)
@@ -6015,7 +6021,7 @@ snapshots:
     dependencies:
       yallist: 4.0.0
 
-  lucide-static@1.85.0: {}
+  lucide-static@1.86.0: {}
 
   lz-string@1.5.0: {}
 
