@@ -1,7 +1,8 @@
+shellEmulator: true
 packages:
   - packages/*
 
-minimumReleaseAge: 1440
+minimumReleaseAge: 0
 catalogMode: strict
 catalog:
   "@iconify-icons/vscode-icons": ^2.0.30
@@ -62,15 +63,3 @@ permissions:
   drizzle-kit: { skills: true }
   protobufjs: { build: true }
   solid-js: { skills: true }
-
-shellEmulator: true
-minimumReleaseAgeExclude:
-  - flatted@3.5.1
-  - "@electron-internal/extract-zip@1.0.11"
-  - "@iconify-icons/vscode-icons@2.0.30"
-  - "@tanstack/ai-anthropic@1.2.4"
-  - "@tanstack/ai@1.11.0"
-  - lucide-static@1.85.0
-  - node-releases@2.0.67
-  - openai@7.67.0
-  - seroval@1.8.3
